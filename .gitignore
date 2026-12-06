@@ -1,0 +1,9 @@
+/.agents/
+/.aws/
+/.codex/
+/yaci-devkit/
+node_modules/
+.env
+.env.*
+!.env.example
+*.skey

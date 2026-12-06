@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transferencia de ADA en Cardano — Simulación Didáctica (Alice y Bob)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dbe2ea;
+      --border-strong: #c2cdd9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-bg: #eff6ff;
+      --accent-border: #bfdbfe;
+
+      --confirmed-text: #065f46;
+      --confirmed-bg: #ecfdf5;
+      --confirmed-border: #6ee7b7;
+
+      --proposed-text: #92400e;
+      --proposed-bg: #fffbeb;
+      --proposed-border: #f59e0b;
+
+      --spent-text: #991b1b;
+      --spent-bg: #fef2f2;
+      --spent-border: #fca5a5;
+
+      --pending-text: #3730a3;
+      --pending-bg: #eef2ff;
+      --pending-border: #a5b4fc;
+
+      --fee-text: #334155;
+      --fee-bg: #f1f5f9;
+      --fee-border: #cbd5e1;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .sim-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .step-pill:hover:not(:disabled) {
+      border-color: var(--accent-border);
+      background: var(--accent-bg);
+    }
+
+    .step-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .step-pill.done {
+      border-color: var(--confirmed-border);
+      background: var(--confirmed-bg);
+      color: var(--confirmed-text);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .step-pill.active .step-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .step-pill.done .step-num {
+      background: #a7f3d0;
+      color: var(--confirmed-text);
+    }
+
+    /* Step Header & Controls */
+    .step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .step-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .cli-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .cli-tag-label {
+      color: #94a3b8;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--text-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    /* Diagram Card */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .diagram-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .diagram-title {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge-confirmed {
+      background: var(--confirmed-bg);
+      color: var(--confirmed-text);
+      border: 1px solid var(--confirmed-border);
+    }
+
+    .badge-proposed {
+      background: var(--proposed-bg);
+      color: var(--proposed-text);
+      border: 1px dashed var(--proposed-border);
+    }
+
+    .badge-spent {
+      background: var(--spent-bg);
+      color: var(--spent-text);
+      border: 1px solid var(--spent-border);
+    }
+
+    .badge-pending {
+      background: var(--pending-bg);
+      color: var(--pending-text);
+      border: 1px solid var(--pending-border);
+    }
+
+    .badge-fee {
+      background: var(--fee-bg);
+      color: var(--fee-text);
+      border: 1px solid var(--fee-border);
+    }
+
+    /* Visual Flow Diagram */
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1.15fr;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .flow-diagram.simple {
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .flow-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flow-col-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+    }
+
+    .flow-arrow {
+      font-size: 1.4rem;
+      color: var(--text-soft);
+      text-align: center;
+      user-select: none;
+    }
+
+    .node-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+    }
+
+    .node-box.confirmed {
+      background: var(--confirmed-bg);
+      border-color: var(--confirmed-border);
+    }
+
+    .node-box.proposed {
+      background: var(--proposed-bg);
+      border: 1.5px dashed var(--proposed-border);
+    }
+
+    .node-box.spent {
+      background: var(--spent-bg);
+      border-color: var(--spent-border);
+      opacity: 0.88;
+    }
+
+    .node-box.spent .node-amount {
+      text-decoration: line-through;
+      color: var(--spent-text);
+    }
+
+    .node-box.tx-box {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      text-align: center;
+    }
+
+    .node-box.tx-box.pending {
+      background: var(--pending-bg);
+      border-color: var(--pending-border);
+    }
+
+    .node-box.tx-box.confirmed-tx {
+      background: var(--confirmed-bg);
+      border-color: var(--confirmed-border);
+    }
+
+    .node-box.fee {
+      background: var(--fee-bg);
+      border: 1px dashed var(--fee-border);
+    }
+
+    .node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .node-owner {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .node-amount {
+      font-size: 1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .node-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .diagram-invariant {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: #1e3a8a;
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .diagram-invariant code {
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    /* Self-Assessment Card (Step 3) */
+    .quiz-card {
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-card.solved {
+      background: var(--confirmed-bg);
+      border-color: var(--confirmed-border);
+    }
+
+    .quiz-card.shake {
+      animation: nudge 0.35s ease;
+    }
+
+    @keyframes nudge {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .quiz-eyebrow {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #92400e;
+      margin-bottom: 4px;
+    }
+
+    .quiz-card.solved .quiz-eyebrow {
+      color: var(--confirmed-text);
+    }
+
+    .quiz-question {
+      margin: 0 0 12px;
+      font-size: 1.06rem;
+      font-weight: 700;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-opt {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #fcd34d;
+      background: #ffffff;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .quiz-opt.selected-correct {
+      border-color: #059669;
+      background: #d1fae5;
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .quiz-opt.selected-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    .quiz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .quiz-hint {
+      font-size: 0.84rem;
+      color: #92400e;
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: 1px solid var(--confirmed-border);
+      font-size: 0.9rem;
+    }
+
+    .quiz-feedback strong {
+      color: var(--confirmed-text);
+    }
+
+    /* 3-Panel Detail Grid */
+    .panels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .panel-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+    }
+
+    /* Wallet Mock */
+    .wallet-screen {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .wallet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .wallet-balance-label {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .wallet-balance {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0 10px;
+    }
+
+    .wallet-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .wallet-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .wallet-row strong {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wallet-status {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .wallet-status.info {
+      background: var(--accent-bg);
+      color: #1e40af;
+    }
+
+    .wallet-status.pending {
+      background: var(--pending-bg);
+      color: var(--pending-text);
+    }
+
+    .wallet-status.ok {
+      background: var(--confirmed-bg);
+      color: var(--confirmed-text);
+    }
+
+    /* Under the hood list */
+    .detail-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .detail-note {
+      margin-top: auto;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Ledger UTXO List */
+    .ledger-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ledger-owner-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.86rem;
+    }
+
+    .ledger-owner-row strong {
+      font-size: 0.9rem;
+    }
+
+    .ledger-total {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .utxo-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--confirmed-border);
+      background: var(--confirmed-bg);
+      font-size: 0.82rem;
+    }
+
+    .utxo-item.spent {
+      border-color: var(--spent-border);
+      background: var(--spent-bg);
+      opacity: 0.85;
+    }
+
+    .utxo-item.spent .utxo-amt {
+      text-decoration: line-through;
+      color: var(--spent-text);
+    }
+
+    .utxo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .utxo-amt {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .utxo-id {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .ledger-callout {
+      margin-top: auto;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer Reference */
+    .footer-ref {
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer-ref code {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .panels {
+        grid-template-columns: 1fr;
+      }
+      .flow-diagram {
+        grid-template-columns: 1fr;
+      }
+      .flow-arrow {
+        transform: rotate(90deg);
+        line-height: 1;
+      }
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .stepper {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Cómo se envía ADA en Cardano</h1>
+        <p>Simulación didáctica del modelo UTXO con el ejemplo de <strong>Alice y Bob</strong> (Devnet local).</p>
+      </div>
+      <div class="sim-badge" title="Simulación educativa sin conexión a red ni manejo de claves reales">
+        <span class="sim-dot" aria-hidden="true"></span>
+        Simulación local · Sin wallet ni claves
+      </div>
+    </header>
+
+    <nav class="stepper" aria-label="Pasos de la transferencia">
+      <button type="button" class="step-pill" data-step="0">
+        <span class="step-num">1</span>
+        <span>Consultar</span>
+      </button>
+      <button type="button" class="step-pill" data-step="1">
+        <span class="step-num">2</span>
+        <span>Preparar</span>
+      </button>
+      <button type="button" class="step-pill" data-step="2">
+        <span class="step-num">3</span>
+        <span>Firmar</span>
+      </button>
+      <button type="button" class="step-pill" data-step="3">
+        <span class="step-num">4</span>
+        <span>Enviar</span>
+      </button>
+      <button type="button" class="step-pill" data-step="4">
+        <span class="step-num">5</span>
+        <span>Confirmar</span>
+      </button>
+    </nav>
+
+    <section class="step-bar" aria-live="polite">
+      <div class="step-title-group">
+        <h2 class="step-title" id="stepTitle">Paso 1 de 5 · Consultar</h2>
+        <span class="cli-tag" title="Comando equivalente en cardano-cli">
+          <span class="cli-tag-label">CLI</span>
+          <span id="cliCommand">cardano-cli query utxo</span>
+        </span>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn" id="btnPrev">Anterior</button>
+        <button type="button" class="btn btn-primary" id="btnNext">Siguiente</button>
+        <button type="button" class="btn btn-ghost" id="btnReset">Reiniciar</button>
+      </div>
+    </section>
+
+    <section class="diagram-card" aria-label="Diagrama del flujo UTXO">
+      <div class="diagram-header">
+        <h3 class="diagram-title">Diagrama de UTXOs y transacción</h3>
+        <div class="legend">
+          <span class="badge badge-confirmed">Confirmado</span>
+          <span class="badge badge-proposed">Propuesta</span>
+          <span class="badge badge-spent">Gastado</span>
+        </div>
+      </div>
+      <div id="diagramContainer"></div>
+      <div id="invariantBar" class="diagram-invariant hidden">
+        <span>Invariante de Cardano (entrada = salidas + comisión):</span>
+        <code>10.000 ADA = 100 ADA + 9.899,827283 ADA + 0,172717 ADA</code>
+      </div>
+    </section>
+
+    <section class="quiz-card hidden" id="quizCard" aria-live="polite">
+      <div class="quiz-eyebrow">Autoevaluación antes de avanzar</div>
+      <p class="quiz-question">Si consulto ahora, ¿qué UTXO veo para Alice?</p>
+      <div class="quiz-options" id="quizOptions">
+        <button type="button" class="quiz-opt" data-choice="original">
+          El UTXO original de <strong>10.000 ADA</strong> (sin cambios).
+        </button>
+        <button type="button" class="quiz-opt" data-choice="change">
+          El UTXO de cambio de <strong>9.899,827283 ADA</strong>.
+        </button>
+        <button type="button" class="quiz-opt" data-choice="none">
+          Ningún UTXO, porque quedó bloqueado al firmar.
+        </button>
+      </div>
+      <div class="quiz-actions">
+        <span class="quiz-hint" id="quizHint">Pensá tu respuesta y elegí una opción (o revelá la explicación) para habilitar «Siguiente».</span>
+        <button type="button" class="btn" id="btnRevealQuiz">Revelar respuesta</button>
+      </div>
+      <div class="quiz-feedback hidden" id="quizFeedback"></div>
+    </section>
+
+    <section class="panels">
+      <article class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">Qué ve Alice en la wallet</h3>
+          <span class="panel-tag">Interfaz</span>
+        </div>
+        <div id="walletContent"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">Qué hace la wallet o el nodo</h3>
+          <span class="panel-tag">Por debajo</span>
+        </div>
+        <div id="underHoodContent"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">UTXOs en el ledger ahora</h3>
+          <span class="panel-tag">Consulta actual</span>
+        </div>
+        <div id="ledgerContent"></div>
+      </article>
+    </section>
+
+    <footer class="footer-ref">
+      <span>Datos del experimento local: <code>Alice addr_test1qryv…48uhex</code> · <code>Bob addr_test1qpqy…aqa8te</code></span>
+      <span>Tx ID: <code>d7c44c23…136bf19</code> · Comisión: <code>0,172717 ADA</code> (172.717 lovelace)</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DATA = {
+        aliceAddrShort: "addr_test1qryv…48uhex",
+        bobAddrShort: "addr_test1qpqy…aqa8te",
+        aliceOriginUtxo: "6d36c0e2…8b9ee508#0",
+        bobOriginUtxo: "dc0d0d0a…541c44d#0",
+        txIdShort: "d7c44c23…136bf19",
+        newBobUtxo: "d7c44c23…136bf19#0",
+        newAliceUtxo: "d7c44c23…136bf19#1"
+      };
+
+      const STEPS = [
+        {
+          id: "consultar",
+          title: "Paso 1 de 5 · Consultar",
+          cli: "cardano-cli query utxo",
+          showInvariant: false,
+          renderDiagram: () => `
+            <div class="flow-diagram simple">
+              <div class="flow-col">
+                <div class="flow-col-label">Ledger · Alice</div>
+                <div class="node-box confirmed">
+                  <div class="node-top">
+                    <span class="node-owner">UTXO inicial de Alice</span>
+                    <span class="badge badge-confirmed">Confirmado</span>
+                  </div>
+                  <div class="node-amount">10.000 ADA</div>
+                  <div class="node-sub">${DATA.aliceOriginUtxo}</div>
+                </div>
+              </div>
+              <div class="flow-col">
+                <div class="flow-col-label">Ledger · Bob</div>
+                <div class="node-box confirmed">
+                  <div class="node-top">
+                    <span class="node-owner">UTXO inicial de Bob</span>
+                    <span class="badge badge-confirmed">Confirmado</span>
+                  </div>
+                  <div class="node-amount">10.000 ADA</div>
+                  <div class="node-sub">${DATA.bobOriginUtxo}</div>
+                </div>
+              </div>
+            </div>
+          `,
+          renderWallet: () => `
+            <div class="wallet-screen">
+              <div class="wallet-top">
+                <strong>Wallet de Alice</strong>
+                <span class="mono">${DATA.aliceAddrShort}</span>
+              </div>
+              <div class="wallet-balance-label">Saldo disponible</div>
+              <div class="wallet-balance">10.000 ADA</div>
+              <div class="wallet-row">
+                <span>UTXOs encontrados</span>
+                <strong>1 UTXO</strong>
+              </div>
+              <div class="wallet-row">
+                <span>Red</span>
+                <strong>Devnet local (Testnet)</strong>
+              </div>
+              <div class="wallet-status info">
+                Lista para iniciar una transferencia.
+              </div>
+            </div>
+          `,
+          renderUnderHood: () => `
+            <ul class="detail-list">
+              <li>Cardano no guarda un «saldo» editable por cuenta, sino <strong>salidas no gastadas (UTXOs)</strong>.</li>
+              <li>La wallet consulta al nodo o indexador los UTXOs asociados a la dirección de Alice y suma sus valores para mostrar 10.000 ADA.</li>
+              <li>Bob también tiene un único UTXO inicial de 10.000 ADA.</li>
+            </ul>
+            <div class="detail-note">
+              <strong>Capa:</strong> lectura del ledger. Todavía no existe ninguna transacción.
+            </div>
+          `,
+          renderLedger: () => renderUnchangedLedger(
+            "Estado inicial confirmado: tanto Alice como Bob tienen 1 UTXO de 10.000 ADA."
+          )
+        },
+        {
+          id: "preparar",
+          title: "Paso 2 de 5 · Preparar",
+          cli: "cardano-cli conway transaction build",
+          showInvariant: true,
+          renderDiagram: () => `
+            <div class="flow-diagram">
+              <div class="flow-col">
+                <div class="flow-col-label">Entrada elegida</div>
+                <div class="node-box confirmed">
+                  <div class="node-top">
+                    <span class="node-owner">Alice</span>
+                    <span class="badge badge-confirmed">Confirmado</span>
+                  </div>
+                  <div class="node-amount">10.000 ADA</div>
+                  <div class="node-sub">${DATA.aliceOriginUtxo}</div>
+                </div>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-col">
+                <div class="flow-col-label">Transacción</div>
+                <div class="node-box tx-box">
+                  <div class="node-owner">Borrador sin firmar</div>
+                  <div class="node-sub">En la wallet (local)</div>
+                </div>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-col">
+                <div class="flow-col-label">Salidas propuestas</div>
+                <div class="node-box proposed">
+                  <div class="node-top">
+                    <span class="node-owner">Salida #0 · Bob</span>
+                    <span class="badge badge-proposed">Propuesta</span>
+                  </div>
+                  <div class="node-amount">100 ADA</div>
+                </div>
+                <div class="node-box proposed">
+                  <div class="node-top">
+                    <span class="node-owner">Salida #1 · Cambio Alice</span>
+                    <span class="badge badge-proposed">Propuesta</span>
+                  </div>
+                  <div class="node-amount">9.899,827283 ADA</div>
+                </div>
+                <div class="node-box fee">
+                  <div class="node-top">
+                    <span class="node-owner">Comisión</span>
+                    <span class="badge badge-fee">Protocolo</span>
+                  </div>
+                  <div class="node-amount">0,172717 ADA</div>
+                </div>
+              </div>
+            </div>
+          `,
+          renderWallet: () => `
+            <div class="wallet-screen">
+              <div class="wallet-top">
+                <strong>Nueva transferencia</strong>
+                <span>Paso de revisión</span>
+              </div>
+              <div class="wallet-row">
+                <span>Destinatario (Bob)</span>
+                <strong class="mono">${DATA.bobAddrShort}</strong>
+              </div>
+              <div class="wallet-row">
+                <span>Importe a enviar</span>
+                <strong>100 ADA</strong>
+              </div>
+              <div class="wallet-row">
+                <span>Comisión estimada</span>
+                <strong>0,172717 ADA</strong>
+              </div>
+              <div class="wallet-row">
+                <span>Cambio para Alice</span>
+                <strong>9.899,827283 ADA</strong>
+              </div>
+              <div class="wallet-status info">
+                Revisá los montos antes de autorizar la firma.
+              </div>
+            </div>
+          `,
+          renderUnderHood: () => `
+            <ul class="detail-list">
+              <li>Un UTXO se consume <strong>completo</strong>: no se puede «restar 100» directamente.</li>
+              <li>La wallet selecciona el UTXO de 10.000 ADA de Alice como entrada y calcula la comisión (0,172717 ADA).</li>
+              <li>Arma dos <strong>salidas propuestas</strong>: 100 ADA para Bob y 9.899,827283 ADA de cambio de vuelta para Alice.</li>
+            </ul>
+            <div class="detail-note">
+              <strong>Capa:</strong> construcción local. El borrador todavía no tiene firma ni fue enviado al nodo.
+            </div>
+          `,
+          renderLedger: () => renderUnchangedLedger(
+            "Nada cambió en el ledger: las dos salidas nuevas son solo propuestas en el borrador local."
+          )
+        },
+        {
+          id: "firmar",
+          title: "Paso 3 de 5 · Firmar",
+          cli: "cardano-cli conway transaction sign",
+          showInvariant: true,
+          renderDiagram: () => `
+            <div class="flow-diagram">
+              <div class="flow-col">
+                <div class="flow-col-label">Entrada elegida</div>
+                <div class="node-box confirmed">
+                  <div class="node-top">
+                    <span class="node-owner">Alice</span>
+                    <span class="badge badge-confirmed">Confirmado</span>
+                  </div>
+                  <div class="node-amount">10.000 ADA</div>
+                  <div class="node-sub">${DATA.aliceOriginUtxo}</div>
+                </div>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-col">
+                <div class="flow-col-label">Transacción</div>
+                <div class="node-box tx-box">
+                  <div class="node-owner">Firmada por Alice</div>
+                  <div class="node-sub">Testigo Ed25519 · Aún local</div>
+                </div>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-col">
+                <div class="flow-col-label">Salidas propuestas</div>
+                <div class="node-box proposed">
+                  <div class="node-top">
+                    <span class="node-owner">Salida #0 · Bob</span>
+                    <span class="badge badge-proposed">Propuesta</span>
+                  </div>
+                  <div class="node-amount">100 ADA</div>
+                </div>
+                <div class="node-box proposed">
+                  <div class="node-top">
+                    <span class="node-owner">Salida #1 · Cambio Alice</span>
+                    <span class="badge badge-proposed">Propuesta</span>
+                  </div>
+                  <div class="node-amount">9.899,827283 ADA</div>
+                </div>
+                <div class="node-box fee">
+                  <div class="node-top">
+                    <span class="node-owner">Comisión</span>
+                    <span class="badge badge-fee">Protocolo</span>
+                  </div>
+                  <div class="node-amount">0,172717 ADA</div>
+                </div>
+              </div>
+            </div>
+          `,
+          renderWallet: () => `
+            <div class="wallet-screen">
+              <div class="wallet-top">
+                <strong>Autorización local</strong>
+                <span>Wallet de Alice</span>
+              </div>
+              <div class="wallet-row">
+                <span>Acción</span>
+                <strong>Autorizar con clave de pago</strong>
+              </div>
+              <div class="wallet-row">
+                <span>Estado de firma</span>
+                <strong>Firmada (lista para enviar)</strong>
+              </div>
+              <div class="wallet-row">
+                <span>ID de transacción</span>
+                <strong class="mono">${DATA.txIdShort}</strong>
+              </div>
+              <div class="wallet-status info">
+                Transacción autorizada localmente. Todavía no salió hacia la red.
+              </div>
+            </div>
+          `,
+          renderUnderHood: () => `
+            <ul class="detail-list">
+              <li>Alice autoriza el gasto del UTXO usando su <strong>clave privada de pago</strong> (nunca abandona la wallet).</li>
+              <li>La wallet agrega un testigo criptográfico (firma Ed25519 + clave pública) sin alterar el cuerpo ni el ID de la transacción.</li>
+              <li>Firmar es una operación <strong>100% local</strong>: el nodo todavía no sabe que esta transacción existe.</li>
+            </ul>
+            <div class="detail-note">
+              <strong>Clave conceptual:</strong> firmar autoriza, pero no ejecuta ni modifica el ledger.
+            </div>
+          `,
+          renderLedger: () => {
+            if (!quizRevealed) {
+              return `
+                <div class="ledger-callout" style="margin-top:0; border-style:dashed; border-color:var(--proposed-border); background:var(--proposed-bg); color:var(--proposed-text);">
+                  <strong>Oculto temporalmente para la autoevaluación.</strong><br>
+                  Respondé la pregunta de arriba (o hacé clic en «Revelar respuesta») para comprobar qué devuelve la consulta al ledger justo después de firmar.
+                </div>
+              `;
+            }
+            return renderUnchangedLedger(
+              "Si consultás el ledger ahora, ves exactamente los mismos UTXOs confirmados: firmar no toca la blockchain."
+            );
+          }
+        },
+        {
+          id: "enviar",
+          title: "Paso 4 de 5 · Enviar",
+          cli: "cardano-cli conway transaction submit",
+          showInvariant: true,
+          renderDiagram: () => `
+            <div class="flow-diagram">
+              <div class="flow-col">
+                <div class="flow-col-label">Entrada en ledger</div>
+                <div class="node-box confirmed">
+                  <div class="node-top">
+                    <span class="node-owner">Alice</span>
+                    <span class="badge badge-confirmed">Confirmado</span>
+                  </div>
+                  <div class="node-amount">10.000 ADA</div>
+                  <div class="node-sub">${DATA.aliceOriginUtxo}</div>
+                </div>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-col">
+                <div class="flow-col-label">En el nodo (mempool)</div>
+                <div class="node-box tx-box pending">
+                  <div class="node-top" style="justify-content:center;">
+                    <span class="badge badge-pending">Pendiente de inclusión</span>
+                  </div>
+                  <div class="node-owner">Aceptada por el nodo</div>
+                  <div class="node-sub">Esperando próximo bloque</div>
+                </div>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-col">
+                <div class="flow-col-label">Salidas propuestas</div>
+                <div class="node-box proposed">
+                  <div class="node-top">
+                    <span class="node-owner">Salida #0 · Bob</span>
+                    <span class="badge badge-proposed">Propuesta</span>
+                  </div>
+                  <div class="node-amount">100 ADA</div>
+                </div>
+                <div class="node-box proposed">
+                  <div class="node-top">
+                    <span class="node-owner">Salida #1 · Cambio Alice</span>
+                    <span class="badge badge-proposed">Propuesta</span>
+                  </div>
+                  <div class="node-amount">9.899,827283 ADA</div>
+                </div>
+                <div class="node-box fee">
+                  <div class="node-top">
+                    <span class="node-owner">Comisión</span>
+                    <span class="badge badge-fee">Protocolo</span>
+                  </div>
+                  <div class="node-amount">0,172717 ADA</div>
+                </div>
+              </div>
+            </div>
+          `,
+          renderWallet: () => `
+            <div class="wallet-screen">
+              <div class="wallet-top">
+                <strong>Transacción enviada</strong>
+                <span class="badge badge-pending">Pendiente de inclusión</span>
+              </div>
+              <div class="wallet-row">
+                <span>Envío a Bob</span>
+                <strong>100 ADA</strong>
+              </div>
+              <div class="wallet-row">
+                <span>Comisión</span>
+                <strong>0,172717 ADA</strong>
+              </div>
+              <div class="wallet-row">
+                <span>Tx ID</span>
+                <strong class="mono">${DATA.txIdShort}</strong>
+              </div>
+              <div class="wallet-status pending">
+                Pendiente de inclusión: esperando que un bloque confirme la transacción.
+              </div>
+            </div>
+          `,
+          renderUnderHood: () => `
+            <ul class="detail-list">
+              <li>La wallet entrega la transacción firmada al nodo (por Submit API o socket).</li>
+              <li>El nodo valida formato, firma, comisión y que la entrada exista y no haya sido gastada.</li>
+              <li>Si pasa las reglas, la transacción queda en la <strong>mempool</strong> en estado <strong>pendiente de inclusión</strong> hasta entrar en un bloque.</li>
+            </ul>
+            <div class="detail-note">
+              <strong>Capa:</strong> red / mempool. Aceptada por el nodo, pero todavía no confirmada en bloque.
+            </div>
+          `,
+          renderLedger: () => renderUnchangedLedger(
+            "Los UTXOs confirmados siguen iguales hasta que la transacción se incluya efectivamente en un bloque."
+          )
+        },
+        {
+          id: "confirmar",
+          title: "Paso 5 de 5 · Confirmar",
+          cli: "cardano-cli query utxo",
+          showInvariant: true,
+          renderDiagram: () => `
+            <div class="flow-diagram">
+              <div class="flow-col">
+                <div class="flow-col-label">Entrada consumida</div>
+                <div class="node-box spent">
+                  <div class="node-top">
+                    <span class="node-owner">Alice (original)</span>
+                    <span class="badge badge-spent">Gastado</span>
+                  </div>
+                  <div class="node-amount">10.000 ADA</div>
+                  <div class="node-sub">${DATA.aliceOriginUtxo}</div>
+                </div>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-col">
+                <div class="flow-col-label">Bloque confirmado</div>
+                <div class="node-box tx-box confirmed-tx">
+                  <div class="node-top" style="justify-content:center;">
+                    <span class="badge badge-confirmed">Confirmada</span>
+                  </div>
+                  <div class="node-owner">Incluida en bloque</div>
+                  <div class="node-sub">${DATA.txIdShort}</div>
+                </div>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-col">
+                <div class="flow-col-label">Nuevos UTXOs confirmados</div>
+                <div class="node-box confirmed">
+                  <div class="node-top">
+                    <span class="node-owner">Salida #0 · Bob</span>
+                    <span class="badge badge-confirmed">Confirmado</span>
+                  </div>
+                  <div class="node-amount">100 ADA</div>
+                  <div class="node-sub">${DATA.newBobUtxo}</div>
+                </div>
+                <div class="node-box confirmed">
+                  <div class="node-top">
+                    <span class="node-owner">Salida #1 · Cambio Alice</span>
+                    <span class="badge badge-confirmed">Confirmado</span>
+                  </div>
+                  <div class="node-amount">9.899,827283 ADA</div>
+                  <div class="node-sub">${DATA.newAliceUtxo}</div>
+                </div>
+                <div class="node-box fee">
+                  <div class="node-top">
+                    <span class="node-owner">Comisión pagada</span>
+                    <span class="badge badge-fee">Protocolo</span>
+                  </div>
+                  <div class="node-amount">0,172717 ADA</div>
+                </div>
+              </div>
+            </div>
+          `,
+          renderWallet: () => `
+            <div class="wallet-screen">
+              <div class="wallet-top">
+                <strong>Wallet de Alice</strong>
+                <span class="badge badge-confirmed">Confirmada</span>
+              </div>
+              <div class="wallet-balance-label">Nuevo saldo disponible</div>
+              <div class="wallet-balance">9.899,827283 ADA</div>
+              <div class="wallet-row">
+                <span>Último envío a Bob</span>
+                <strong>-100 ADA</strong>
+              </div>
+              <div class="wallet-row">
+                <span>Comisión pagada</span>
+                <strong>-0,172717 ADA</strong>
+              </div>
+              <div class="wallet-row">
+                <span>UTXOs actuales</span>
+                <strong>1 UTXO (cambio)</strong>
+              </div>
+              <div class="wallet-status ok">
+                Transferencia confirmada en bloque.
+              </div>
+            </div>
+          `,
+          renderUnderHood: () => `
+            <ul class="detail-list">
+              <li>La transacción se incluye en un bloque y el estado del ledger se actualiza de forma atómica.</li>
+              <li>El UTXO original de Alice (<code>6d36c0…#0</code>) queda <strong>gastado</strong> y no puede volver a usarse (evita doble gasto).</li>
+              <li>Nacen dos UTXOs confirmados: 100 ADA para Bob y 9.899,827283 ADA de cambio para Alice.</li>
+            </ul>
+            <div class="detail-note">
+              <strong>Resultado:</strong> Bob ahora suma 10.100 ADA repartidos en <strong>2 UTXOs independientes</strong>.
+            </div>
+          `,
+          renderLedger: () => `
+            <div class="ledger-group">
+              <div class="ledger-owner-row">
+                <strong>Alice</strong>
+                <span class="ledger-total">9.899,827283 ADA (1 UTXO)</span>
+              </div>
+              <div class="utxo-item spent">
+                <div class="utxo-top">
+                  <span class="utxo-amt">10.000 ADA</span>
+                  <span class="badge badge-spent">Gastado</span>
+                </div>
+                <div class="utxo-id">${DATA.aliceOriginUtxo}</div>
+              </div>
+              <div class="utxo-item">
+                <div class="utxo-top">
+                  <span class="utxo-amt">9.899,827283 ADA</span>
+                  <span class="badge badge-confirmed">Confirmado</span>
+                </div>
+                <div class="utxo-id">${DATA.newAliceUtxo} (cambio)</div>
+              </div>
+            </div>
+            <div class="ledger-group">
+              <div class="ledger-owner-row">
+                <strong>Bob</strong>
+                <span class="ledger-total">10.100 ADA (2 UTXOs)</span>
+              </div>
+              <div class="utxo-item">
+                <div class="utxo-top">
+                  <span class="utxo-amt">10.000 ADA</span>
+                  <span class="badge badge-confirmed">Confirmado</span>
+                </div>
+                <div class="utxo-id">${DATA.bobOriginUtxo}</div>
+              </div>
+              <div class="utxo-item">
+                <div class="utxo-top">
+                  <span class="utxo-amt">100 ADA</span>
+                  <span class="badge badge-confirmed">Confirmado</span>
+                </div>
+                <div class="utxo-id">${DATA.newBobUtxo}</div>
+              </div>
+            </div>
+            <div class="ledger-callout">
+              El UTXO gastado desaparece del conjunto activo de UTXOs; aquí se muestra tachado para ver la transición.
+            </div>
+          `
+        }
+      ];
+
+      function renderUnchangedLedger(calloutText) {
+        return `
+          <div class="ledger-group">
+            <div class="ledger-owner-row">
+              <strong>Alice</strong>
+              <span class="ledger-total">10.000 ADA (1 UTXO)</span>
+            </div>
+            <div class="utxo-item">
+              <div class="utxo-top">
+                <span class="utxo-amt">10.000 ADA</span>
+                <span class="badge badge-confirmed">Confirmado</span>
+              </div>
+              <div class="utxo-id">${DATA.aliceOriginUtxo}</div>
+            </div>
+          </div>
+          <div class="ledger-group">
+            <div class="ledger-owner-row">
+              <strong>Bob</strong>
+              <span class="ledger-total">10.000 ADA (1 UTXO)</span>
+            </div>
+            <div class="utxo-item">
+              <div class="utxo-top">
+                <span class="utxo-amt">10.000 ADA</span>
+                <span class="badge badge-confirmed">Confirmado</span>
+              </div>
+              <div class="utxo-id">${DATA.bobOriginUtxo}</div>
+            </div>
+          </div>
+          <div class="ledger-callout">${calloutText}</div>
+        `;
+      }
+
+      // Application state
+      let currentStep = 0;
+      let quizRevealed = false;
+      let selectedChoice = null;
+
+      // DOM references
+      const stepPills = Array.from(document.querySelectorAll(".step-pill"));
+      const stepTitleEl = document.getElementById("stepTitle");
+      const cliCommandEl = document.getElementById("cliCommand");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnReset = document.getElementById("btnReset");
+      const diagramContainer = document.getElementById("diagramContainer");
+      const invariantBar = document.getElementById("invariantBar");
+      const walletContent = document.getElementById("walletContent");
+      const underHoodContent = document.getElementById("underHoodContent");
+      const ledgerContent = document.getElementById("ledgerContent");
+
+      const quizCard = document.getElementById("quizCard");
+      const quizOptions = Array.from(document.querySelectorAll(".quiz-opt"));
+      const quizHint = document.getElementById("quizHint");
+      const btnRevealQuiz = document.getElementById("btnRevealQuiz");
+      const quizFeedback = document.getElementById("quizFeedback");
+
+      function renderQuizState() {
+        const isSignStep = currentStep === 2;
+        quizCard.classList.toggle("hidden", !isSignStep);
+        if (!isSignStep) return;
+
+        quizCard.classList.toggle("solved", quizRevealed);
+        btnRevealQuiz.classList.toggle("hidden", quizRevealed);
+
+        quizOptions.forEach((btn) => {
+          btn.classList.remove("selected-correct", "selected-wrong");
+          const choice = btn.dataset.choice;
+          if (quizRevealed) {
+            if (choice === "original") {
+              btn.classList.add("selected-correct");
+            } else if (choice === selectedChoice) {
+              btn.classList.add("selected-wrong");
+            }
+          }
+        });
+
+        if (quizRevealed) {
+          let prefix = "Respuesta: ";
+          if (selectedChoice === "original") {
+            prefix = "¡Correcto! ";
+          } else if (selectedChoice !== null) {
+            prefix = "Casi, pero todavía no: ";
+          }
+          quizHint.textContent = "Listo: ya podés avanzar al paso 4 con «Siguiente».";
+          quizFeedback.innerHTML =
+            `<strong>${prefix}</strong>Si consultás el ledger ahora, seguís viendo el UTXO original de <strong>10.000 ADA</strong> (` +
+            `<span class="mono">${DATA.aliceOriginUtxo}</span>). ` +
+            `Firmar ocurre en local dentro de la wallet; la transacción todavía no se envió al nodo ni entró en un bloque.`;
+          quizFeedback.classList.remove("hidden");
+        } else {
+          quizHint.textContent = "Pensá tu respuesta y elegí una opción (o revelá la explicación) para habilitar «Siguiente».";
+          quizFeedback.classList.add("hidden");
+          quizFeedback.innerHTML = "";
+        }
+      }
+
+      function render() {
+        const step = STEPS[currentStep];
+
+        stepTitleEl.textContent = step.title;
+        cliCommandEl.textContent = step.cli;
+        diagramContainer.innerHTML = step.renderDiagram();
+        invariantBar.classList.toggle("hidden", !step.showInvariant);
+        walletContent.innerHTML = step.renderWallet();
+        underHoodContent.innerHTML = step.renderUnderHood();
+        ledgerContent.innerHTML = step.renderLedger();
+
+        stepPills.forEach((pill, index) => {
+          pill.classList.toggle("active", index === currentStep);
+          pill.classList.toggle("done", index < currentStep);
+          pill.setAttribute("aria-current", index === currentStep ? "step" : "false");
+        });
+
+        btnPrev.disabled = currentStep === 0;
+        btnNext.disabled = currentStep === STEPS.length - 1;
+        btnNext.textContent = currentStep === STEPS.length - 1 ? "Completado" : "Siguiente";
+
+        renderQuizState();
+      }
+
+      function promptQuizBeforeAdvancing() {
+        quizCard.classList.remove("shake");
+        void quizCard.offsetWidth;
+        quizCard.classList.add("shake");
+        quizHint.textContent = "Antes de pasar a «Enviar», respondé o revelá la autoevaluación de arriba.";
+        quizCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function goToStep(targetIndex) {
+        if (targetIndex < 0 || targetIndex >= STEPS.length) return;
+        if (currentStep === 2 && targetIndex > 2 && !quizRevealed) {
+          promptQuizBeforeAdvancing();
+          return;
+        }
+        currentStep = targetIndex;
+        render();
+      }
+
+      // Event listeners
+      btnPrev.addEventListener("click", () => goToStep(currentStep - 1));
+      btnNext.addEventListener("click", () => goToStep(currentStep + 1));
+
+      btnReset.addEventListener("click", () => {
+        currentStep = 0;
+        quizRevealed = false;
+        selectedChoice = null;
+        render();
+      });
+
+      stepPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const target = Number(pill.dataset.step);
+          goToStep(target);
+        });
+      });
+
+      quizOptions.forEach((opt) => {
+        opt.addEventListener("click", () => {
+          selectedChoice = opt.dataset.choice;
+          quizRevealed = true;
+          render();
+        });
+      });
+
+      btnRevealQuiz.addEventListener("click", () => {
+        quizRevealed = true;
+        render();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) {
+          return;
+        }
+        if (event.key === "ArrowRight") {
+          goToStep(currentStep + 1);
+        } else if (event.key === "ArrowLeft") {
+          goToStep(currentStep - 1);
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
