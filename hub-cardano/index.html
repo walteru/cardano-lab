@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cardano Lab Visual — Hub Interactivo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra lateral de navegación -->
+    <aside class="sidebar" aria-label="Navegación de módulos">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">₳</div>
+        <div>
+          <h1>Cardano Lab</h1>
+          <p>Hub Visual Interactivo</p>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Progreso del Hub</span>
+          <strong id="progress-label">0 / 7</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+        <p class="progress-hint">Completá los experimentos para marcar cada módulo.</p>
+      </div>
+
+      <nav class="nav-groups">
+        <div class="nav-group">
+          <div class="nav-group-title">
+            <span>1. Bases del Ledger</span>
+            <span class="badge badge-active">Activo</span>
+          </div>
+          <button class="nav-item active" data-view="mod-1a" type="button" aria-current="page">
+            <span class="nav-icon">⇄</span>
+            <span class="nav-text">
+              <strong>Cuentas vs. eUTXO</strong>
+              <small>Doble gasto y concurrencia</small>
+            </span>
+            <span class="check-dot" id="check-mod-1a" title="Pendiente"></span>
+          </button>
+          <button class="nav-item" data-view="mod-1b" type="button">
+            <span class="nav-icon">◈</span>
+            <span class="nav-text">
+              <strong>Anatomía y Ciclo de Vida</strong>
+              <small>Inputs, min-ADA, fee y bloque</small>
+            </span>
+            <span class="check-dot" id="check-mod-1b" title="Pendiente"></span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">
+            <span>2. Smart Contracts eUTXO</span>
+            <span class="badge badge-active">Activo</span>
+          </div>
+          <button class="nav-item" data-view="mod-2a" type="button">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-text">
+              <strong>Validador: Datum y Redeemer</strong>
+              <small>Escrow paso a paso (Aiken)</small>
+            </span>
+            <span class="check-dot" id="check-mod-2a" title="Pendiente"></span>
+          </button>
+          <button class="nav-item" data-view="mod-2b" type="button">
+            <span class="nav-icon">◫</span>
+            <span class="nav-text">
+              <strong>On-Chain vs. Off-Chain</strong>
+              <small>Mapa de arquitectura y quiz</small>
+            </span>
+            <span class="check-dot" id="check-mod-2b" title="Pendiente"></span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">
+            <span>3. Ecosistema y Capacidades</span>
+            <span class="badge badge-active">Activo</span>
+          </div>
+          <button class="nav-item" data-view="mod-3a" type="button">
+            <span class="nav-icon">✦</span>
+            <span class="nav-text">
+              <strong>Native Assets y NFTs</strong>
+              <small>Minting policies, Transfer y Burn</small>
+            </span>
+            <span class="check-dot" id="check-mod-3a" title="Pendiente"></span>
+          </button>
+          <button class="nav-item" data-view="mod-3b" type="button">
+            <span class="nav-icon">◷</span>
+            <span class="nav-text">
+              <strong>Epochs, Staking y Casos</strong>
+              <small>Ouroboros y patrones reales</small>
+            </span>
+            <span class="check-dot" id="check-mod-3b" title="Pendiente"></span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title">
+            <span>4. Modo Vivo (Devnet)</span>
+            <span class="badge badge-active">Activo</span>
+          </div>
+          <button class="nav-item" data-view="mod-4a" type="button">
+            <span class="nav-icon">◉</span>
+            <span class="nav-text">
+              <strong>Visor Yaci Store (:8080)</strong>
+              <small>UTXOs y bloques reales</small>
+            </span>
+            <span class="check-dot" id="check-mod-4a" title="Pendiente"></span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-reset-progress" class="btn btn-ghost btn-sm" type="button">
+          Reiniciar progreso
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+      <!-- ==================== MÓDULO 1A ==================== -->
+      <section id="view-mod-1a" class="module-view active" aria-labelledby="title-1a">
+        <header class="module-header">
+          <div>
+            <span class="eyebrow">Bloque 1 · Fundamentos del Ledger</span>
+            <h2 id="title-1a">Modelo de Cuentas vs. Modelo eUTXO</h2>
+            <p class="subtitle">
+              Compará cómo actualiza el estado una base de datos tradicional / Ethereum frente a Cardano.
+              Probá enviar fondos, forzar un <strong>doble gasto</strong> y observar la <strong>contención de UTXO</strong>.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button id="m1a-reset" class="btn btn-secondary" type="button">Reiniciar escenario</button>
+          </div>
+        </header>
+
+        <!-- Selector de experimento guiado -->
+        <div class="experiment-bar" role="tablist" aria-label="Experimentos del módulo 1A">
+          <button class="exp-pill active" data-exp="transfer" type="button">
+            1. Transferencia simple (25 ₳)
+          </button>
+          <button class="exp-pill" data-exp="double-spend" type="button">
+            2. Intento de doble gasto
+          </button>
+          <button class="exp-pill" data-exp="contention" type="button">
+            3. Contención (2 usuarios, 1 UTXO)
+          </button>
+        </div>
+
+        <!-- Panel de explicación y controles del experimento -->
+        <div class="card scenario-card">
+          <div class="scenario-info">
+            <h3 id="m1a-exp-title">Experimento 1: Transferencia simple</h3>
+            <p id="m1a-exp-desc">
+              Alice quiere enviar <strong>25 ₳</strong> a Bob. Observá cómo el modelo de Cuentas modifica dos números en una tabla,
+              mientras Cardano <strong>destruye un UTXO entero</strong> y crea dos nuevos (pago + cambio).
+            </p>
+          </div>
+          <div class="scenario-controls" id="m1a-controls">
+            <!-- Renderizado dinámico por mod-1a.js -->
+          </div>
+        </div>
+
+        <!-- Comparación lado a lado -->
+        <div class="split-grid">
+          <!-- Lado izquierdo: Modelo de Cuentas -->
+          <article class="card ledger-panel">
+            <div class="panel-head">
+              <div>
+                <span class="tag tag-account">Estado Mutable Global</span>
+                <h3>Modelo de Cuentas (SQL / Ethereum)</h3>
+              </div>
+              <span class="mono-pill" id="m1a-acc-nonce">Nonce Alice: 0</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Cuenta</th>
+                    <th>Saldo</th>
+                    <th>Última operación</th>
+                  </tr>
+                </thead>
+                <tbody id="m1a-acc-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="mental-model-box">
+              <strong>Analogía backend:</strong>
+              <code id="m1a-acc-sql">UPDATE accounts SET balance = balance - 25 WHERE id = 'alice';</code>
+            </div>
+
+            <div class="event-log" id="m1a-acc-log"></div>
+          </article>
+
+          <!-- Lado derecho: Modelo eUTXO (Cardano) -->
+          <article class="card ledger-panel">
+            <div class="panel-head">
+              <div>
+                <span class="tag tag-cardano">Objetos Inmutables</span>
+                <h3>Modelo eUTXO (Cardano)</h3>
+              </div>
+              <span class="mono-pill" id="m1a-utxo-count">UTXOs activos: 2</span>
+            </div>
+
+            <div class="utxo-board" id="m1a-utxo-board"></div>
+
+            <div class="mental-model-box">
+              <strong>Regla de hierro de Cardano:</strong>
+              <span id="m1a-utxo-rule">Un UTXO no se edita ni se parte por la mitad: se consume completo como Input y genera nuevos UTXOs como Outputs.</span>
+            </div>
+
+            <div class="event-log" id="m1a-utxo-log"></div>
+          </article>
+        </div>
+
+        <!-- Checklist de aprendizaje 1A -->
+        <div class="card takeaway-card">
+          <div class="takeaway-header">
+            <h3>Claves que acabás de comprobar</h3>
+            <span class="badge" id="m1a-exp-progress">0 / 3 experimentos probados</span>
+          </div>
+          <ul class="takeaway-list">
+            <li id="m1a-check-transfer">
+              <span class="status-icon">○</span>
+              <span><strong>Sin "saldo" almacenado:</strong> en Cardano tu balance es la suma de todos los UTXOs no gastados que apuntan a tu dirección.</span>
+            </li>
+            <li id="m1a-check-double-spend">
+              <span class="status-icon">○</span>
+              <span><strong>Doble gasto imposible por diseño:</strong> cada UTXO tiene un ID único (<code>txHash#index</code>). Una vez consumido, desaparece del conjunto UTXO activo.</span>
+            </li>
+            <li id="m1a-check-contention">
+              <span class="status-icon">○</span>
+              <span><strong>Concurrencia (Contención):</strong> si dos transacciones intentan consumir el mismo UTXO en el mismo bloque, una gana y la otra falla por <code>BadInputsUTxO</code>.</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== MÓDULO 1B ==================== -->
+      <section id="view-mod-1b" class="module-view" aria-labelledby="title-1b">
+        <header class="module-header">
+          <div>
+            <span class="eyebrow">Bloque 1 · Fundamentos del Ledger</span>
+            <h2 id="title-1b">Anatomía de una Transacción y Ciclo de Vida</h2>
+            <p class="subtitle">
+              Armá una transacción real de Cardano seleccionando UTXOs de entrada, configurando destinatarios y tokens nativos,
+              y recorré paso a paso su viaje desde tu wallet hasta quedar inmutable en un bloque.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button id="m1b-reset" class="btn btn-secondary" type="button">Reiniciar constructor</button>
+          </div>
+        </header>
+
+        <!-- Barra de ciclo de vida (Stepper) -->
+        <div class="card lifecycle-card">
+          <div class="lifecycle-head">
+            <h3>Ciclo de vida de la transacción</h3>
+            <div class="lifecycle-actions">
+              <button id="m1b-prev-step" class="btn btn-ghost btn-sm" type="button" disabled>← Anterior</button>
+              <button id="m1b-next-step" class="btn btn-primary btn-sm" type="button">Siguiente paso →</button>
+            </div>
+          </div>
+
+          <ol class="stepper" id="m1b-stepper">
+            <li class="step active" data-step="0">
+              <span class="step-num">1</span>
+              <span class="step-label">Build</span>
+            </li>
+            <li class="step" data-step="1">
+              <span class="step-num">2</span>
+              <span class="step-label">Balance</span>
+            </li>
+            <li class="step" data-step="2">
+              <span class="step-num">3</span>
+              <span class="step-label">Sign</span>
+            </li>
+            <li class="step" data-step="3">
+              <span class="step-num">4</span>
+              <span class="step-label">Submit</span>
+            </li>
+            <li class="step" data-step="4">
+              <span class="step-num">5</span>
+              <span class="step-label">Mempool</span>
+            </li>
+            <li class="step" data-step="5">
+              <span class="step-num">6</span>
+              <span class="step-label">Bloque</span>
+            </li>
+          </ol>
+
+          <div class="step-explainer" id="m1b-step-explainer">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+
+        <!-- Constructor interactivo -->
+        <div class="tx-builder-grid">
+          <!-- Columna 1: Inputs disponibles -->
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <span class="tag tag-cardano">Entradas (Inputs)</span>
+                <h3>UTXOs disponibles de Alice</h3>
+              </div>
+              <span class="mono-pill" id="m1b-input-sum">0.00 ₳</span>
+            </div>
+            <p class="helper-text">Hacé clic en uno o más UTXOs para consumirlos como entrada.</p>
+            <div class="selectable-utxos" id="m1b-inputs-list"></div>
+          </div>
+
+          <!-- Columna 2: Outputs y opciones -->
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <span class="tag tag-output">Salidas (Outputs)</span>
+                <h3>Destino y contenido</h3>
+              </div>
+              <span class="mono-pill" id="m1b-min-ada-pill">min-ADA: 1.00 ₳</span>
+            </div>
+
+            <div class="form-stack">
+              <label class="field">
+                <span>Monto a enviar a Bob (ADA)</span>
+                <div class="range-row">
+                  <input type="range" id="m1b-send-range" min="0.5" max="120" step="0.5" value="25">
+                  <input type="number" id="m1b-send-num" min="0.5" max="120" step="0.5" value="25">
+                </div>
+              </label>
+
+              <label class="toggle-field">
+                <input type="checkbox" id="m1b-include-token">
+                <span>
+                  <strong>Adjuntar Native Asset (1 NFT / Token)</strong>
+                  <small>Agrega bytes al output y sube el requisito de <code>min-ADA</code>.</small>
+                </span>
+              </label>
+
+              <label class="toggle-field">
+                <input type="checkbox" id="m1b-include-datum">
+                <span>
+                  <strong>Adjuntar Inline Datum (JSON/CBOR)</strong>
+                  <small>Simula enviar un UTXO con estado embebido (+bytes → +fee y +min-ADA).</small>
+                </span>
+              </label>
+
+              <label class="toggle-field">
+                <input type="checkbox" id="m1b-extra-output">
+                <span>
+                  <strong>Agregar 2do destinatario (Carol: 10 ₳)</strong>
+                  <small>Una sola tx de Cardano puede pagar a múltiples direcciones a la vez.</small>
+                </span>
+              </label>
+            </div>
+
+            <!-- Resumen de salidas calculadas -->
+            <div class="outputs-preview" id="m1b-outputs-preview"></div>
+          </div>
+        </div>
+
+        <!-- Ecuación de conservación y desglose de bytes/fee -->
+        <div class="card conservation-card">
+          <div class="conservation-head">
+            <h3>Ecuación de conservación del Ledger</h3>
+            <span class="badge" id="m1b-balance-status">Verificando...</span>
+          </div>
+
+          <div class="equation-bar" id="m1b-equation"></div>
+
+          <div class="metrics-strip">
+            <div class="metric-box">
+              <span class="metric-label">Tamaño estimado</span>
+              <strong class="metric-val" id="m1b-tx-bytes">0 bytes</strong>
+              <small>Inputs + Outputs + Witness</small>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Fee determinístico</span>
+              <strong class="metric-val" id="m1b-tx-fee">0.0000 ₳</strong>
+              <small><code>155381 + 44 × bytes</code></small>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">min-ADA (Output Bob)</span>
+              <strong class="metric-val" id="m1b-tx-minada">0.00 ₳</strong>
+              <small>Protección anti-spam UTXO</small>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Cambio a Alice</span>
+              <strong class="metric-val" id="m1b-tx-change">0.00 ₳</strong>
+              <small>Vuelve como nuevo UTXO</small>
+            </div>
+          </div>
+
+          <div class="alert-box" id="m1b-validation-msg"></div>
+        </div>
+
+        <!-- Inspector JSON / CBOR simbólico de la transacción -->
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <span class="tag tag-neutral">Inspección técnica</span>
+              <h3>Estructura interna de la Transacción (Body + Witness Set)</h3>
+            </div>
+            <span class="mono-pill" id="m1b-tx-hash">TxId: pendiente de Build</span>
+          </div>
+          <pre class="code-inspector" id="m1b-json-preview"></pre>
+        </div>
+      </section>
+
+      <!-- ==================== MÓDULO 2A ==================== -->
+      <section id="view-mod-2a" class="module-view" aria-labelledby="title-2a">
+        <header class="module-header">
+          <div>
+            <span class="eyebrow">Bloque 2 · Smart Contracts en eUTXO</span>
+            <h2 id="title-2a">Simulador de Validador: Datum, Redeemer y ScriptContext</h2>
+            <p class="subtitle">
+              En Cardano un smart contract <strong>no guarda estado global ni ejecuta transferencias por sí solo</strong>:
+              es una función pura <code>(Datum, Redeemer, ScriptContext) → Bool</code> que aprueba o rechaza el gasto de un UTXO.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button id="m2a-reset" class="btn btn-secondary" type="button">Reiniciar escenario</button>
+          </div>
+        </header>
+
+        <!-- UTXO Bloqueado (Datum) -->
+        <div class="card escrow-banner">
+          <div class="escrow-utxo-info">
+            <span class="tag tag-cardano">UTXO Bloqueado en Script</span>
+            <h3><code>escrow#0</code> — 100.00 ₳ en <code>addr_test1w_escrow...</code></h3>
+            <p class="helper-text" style="margin: 4px 0 0;">
+              El <strong>Inline Datum</strong> viaja pegado al UTXO y define las reglas inmutables de este depósito:
+            </p>
+          </div>
+          <div class="datum-pills">
+            <div class="datum-chip"><span>depositor</span><strong>Alice</strong></div>
+            <div class="datum-chip"><span>beneficiary</span><strong>Bob</strong></div>
+            <div class="datum-chip"><span>arbiter</span><strong>Carol</strong></div>
+            <div class="datum-chip"><span>deadline_slot</span><strong>50,000</strong></div>
+          </div>
+        </div>
+
+        <!-- Controles de intento de gasto + Evaluación del Validador -->
+        <div class="split-grid">
+          <!-- Izquierda: Armar intento de gasto -->
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <span class="tag tag-output">Tu Transacción (Input = escrow#0)</span>
+                <h3>Configurar Redeemer y Contexto</h3>
+              </div>
+              <span class="mono-pill">Collateral: 5 ₳</span>
+            </div>
+
+            <div class="form-stack">
+              <div class="field">
+                <span>1. Redeemer (Acción que solicitás al contrato)</span>
+                <div class="radio-group" id="m2a-redeemer-group">
+                  <button type="button" class="choice-btn active" data-redeemer="Claim">
+                    <strong>Claim</strong>
+                    <small>Bob cobra tras deadline</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-redeemer="Refund">
+                    <strong>Refund</strong>
+                    <small>Alice recupera con Carol</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-redeemer="ArbiterRelease">
+                    <strong>ArbiterRelease</strong>
+                    <small>Carol libera a Bob ya</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <span>2. Firmantes incluidos (<code>tx.extra_signatories</code>)</span>
+                <div class="checkbox-row">
+                  <label class="chip-check"><input type="checkbox" id="m2a-sig-alice"> Alice</label>
+                  <label class="chip-check"><input type="checkbox" id="m2a-sig-bob" checked> Bob</label>
+                  <label class="chip-check"><input type="checkbox" id="m2a-sig-carol"> Carol (Árbitro)</label>
+                </div>
+              </div>
+
+              <label class="field">
+                <span>3. Rango de validez temporal (<code>tx.validity_range</code>) — Slot actual: <strong id="m2a-slot-label" class="mono">45,000</strong></span>
+                <input type="range" id="m2a-slot-range" min="40000" max="60000" step="1000" value="45000">
+                <div class="slot-scale">
+                  <span>Slot 40,000</span>
+                  <span class="deadline-mark">▲ Deadline: 50,000</span>
+                  <span>Slot 60,000</span>
+                </div>
+              </label>
+
+              <div class="field">
+                <span>4. ¿A quién envía la tx los 100 ₳? (<code>tx.outputs</code>)</span>
+                <div class="radio-group" id="m2a-recipient-group">
+                  <button type="button" class="choice-btn active" data-recipient="Bob">
+                    <strong>Bob</strong>
+                    <small>Beneficiario</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-recipient="Alice">
+                    <strong>Alice</strong>
+                    <small>Depositante</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-recipient="Eve">
+                    <strong>Eve</strong>
+                    <small>Atacante</small>
+                  </button>
+                </div>
+              </div>
+
+              <button id="m2a-eval-btn" class="btn btn-primary" type="button">
+                ▶ Ejecutar Validador On-Chain
+              </button>
+            </div>
+          </div>
+
+          <!-- Derecha: Lógica del validador estilo Aiken + Resultado -->
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <span class="tag tag-account">On-Chain (Aiken / Plutus V3)</span>
+                <h3>Evaluación Determinística del Validador</h3>
+              </div>
+              <span class="badge" id="m2a-result-badge">Sin ejecutar</span>
+            </div>
+
+            <div class="aiken-box" id="m2a-aiken-rules"></div>
+
+            <div class="alert-box" id="m2a-eval-msg">
+              Ajustá el Redeemer, los firmantes, el slot o el destinatario y presioná <strong>Ejecutar Validador On-Chain</strong>.
+            </div>
+
+            <details class="context-details">
+              <summary>Ver <code>ScriptContext</code> real que recibe el validador (JSON)</summary>
+              <pre class="code-inspector" id="m2a-context-json"></pre>
+            </details>
+          </div>
+        </div>
+
+        <!-- Misiones de aprendizaje 2A -->
+        <div class="card takeaway-card">
+          <div class="takeaway-header">
+            <h3>Misiones del Validador (completá las 3 para dominar 2A)</h3>
+            <span class="badge" id="m2a-missions-progress">0 / 3 misiones</span>
+          </div>
+          <ul class="takeaway-list">
+            <li id="m2a-mission-fail">
+              <span class="status-icon">○</span>
+              <span><strong>Misión 1 (Rechazo):</strong> Provocá un <code>False</code> (por ejemplo, intentar cobrar antes del deadline o enviar a Eve) y observá qué regla falla.</span>
+            </li>
+            <li id="m2a-mission-claim">
+              <span class="status-icon">○</span>
+              <span><strong>Misión 2 (Claim válido):</strong> Lográ que <strong>Bob</strong> cobre con <code>Claim</code> después del slot <code>50,000</code>.</span>
+            </li>
+            <li id="m2a-mission-arbiter">
+              <span class="status-icon">○</span>
+              <span><strong>Misión 3 (Resolución por árbitro):</strong> Lográ un <code>ArbiterRelease</code> firmado por <strong>Carol</strong> antes del deadline.</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== MÓDULO 2B ==================== -->
+      <section id="view-mod-2b" class="module-view" aria-labelledby="title-2b">
+        <header class="module-header">
+          <div>
+            <span class="eyebrow">Bloque 2 · Arquitectura de dApps</span>
+            <h2 id="title-2b">Mapa On-Chain vs. Off-Chain (Puente con Backend)</h2>
+            <p class="subtitle">
+              En Cardano el 80% de la lógica vive <strong>Off-Chain</strong> (construir transacciones y consultar UTXOs) y el 20% crítico vive <strong>On-Chain</strong> (reglas inmutables de validación). Explorá cada capa y trazá un flujo real.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button id="m2b-reset" class="btn btn-secondary" type="button">Reiniciar vista</button>
+          </div>
+        </header>
+
+        <!-- Selector de flujo animado -->
+        <div class="card scenario-card">
+          <div class="scenario-info">
+            <h3 id="m2b-flow-title">Exploración libre de capas</h3>
+            <p id="m2b-flow-desc">
+              Hacé clic en cualquier capa del diagrama para ver su responsabilidad y su equivalencia en un backend tradicional (PHP/Symfony/SQL), o trazá un flujo real paso a paso.
+            </p>
+          </div>
+          <div class="scenario-controls">
+            <button id="m2b-flow-lock" class="btn btn-secondary" type="button">🔒 Trazar flujo: Lock (Depositar)</button>
+            <button id="m2b-flow-unlock" class="btn btn-primary" type="button">🔓 Trazar flujo: Unlock (Reclamar)</button>
+          </div>
+        </div>
+
+        <!-- Diagrama interactivo de 5 capas -->
+        <div class="card">
+          <div class="arch-flow" id="m2b-arch-nodes">
+            <button type="button" class="arch-node active" data-layer="wallet">
+              <span class="arch-zone zone-off">Off-Chain · Cliente</span>
+              <strong>1. Frontend + Wallet</strong>
+              <small>CIP-30 / Firma Ed25519</small>
+            </button>
+            <div class="arch-arrow">→</div>
+            <button type="button" class="arch-node" data-layer="builder">
+              <span class="arch-zone zone-off">Off-Chain · Lógica</span>
+              <strong>2. Tx Builder (SDK)</strong>
+              <small>MeshJS / Lucid / CLI</small>
+            </button>
+            <div class="arch-arrow">⇄</div>
+            <button type="button" class="arch-node" data-layer="indexer">
+              <span class="arch-zone zone-off">Off-Chain · Lectura</span>
+              <strong>3. Indexador / API</strong>
+              <small>Yaci Store / Blockfrost</small>
+            </button>
+            <div class="arch-arrow">→</div>
+            <button type="button" class="arch-node" data-layer="node">
+              <span class="arch-zone zone-on">Red · Consenso</span>
+              <strong>4. Cardano Node</strong>
+              <small>Submit API + Ledger</small>
+            </button>
+            <div class="arch-arrow">→</div>
+            <button type="button" class="arch-node" data-layer="validator">
+              <span class="arch-zone zone-on">On-Chain · Reglas</span>
+              <strong>5. Validador Script</strong>
+              <small>Aiken / Plutus V3</small>
+            </button>
+          </div>
+
+          <div class="layer-detail-grid" id="m2b-layer-detail">
+            <!-- Renderizado por mod-2b.js -->
+          </div>
+        </div>
+
+        <!-- Mini-quiz interactivo: ¿Dónde va esta lógica? -->
+        <div class="card">
+          <div class="takeaway-header">
+            <div>
+              <h3 style="margin: 0;">Desafío de diseño: ¿On-Chain u Off-Chain?</h3>
+              <p class="helper-text" style="margin: 4px 0 0;">
+                Elegí en qué capa corresponde implementar cada responsabilidad para completar el módulo 2B.
+              </p>
+            </div>
+            <span class="badge" id="m2b-quiz-progress">0 / 4 aciertos</span>
+          </div>
+          <div class="quiz-list" id="m2b-quiz-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MÓDULO 3A ==================== -->
+      <section id="view-mod-3a" class="module-view" aria-labelledby="title-3a">
+        <header class="module-header">
+          <div>
+            <span class="eyebrow">Bloque 3 · Ecosistema y Capacidades</span>
+            <h2 id="title-3a">Laboratorio de Native Assets y NFTs</h2>
+            <p class="subtitle">
+              En Cardano los tokens y NFTs son <strong>ciudadanos de primera clase del ledger</strong> (no contratos ERC-20).
+              La <strong>Minting Policy</strong> solo se ejecuta al crear (<em>Mint</em>) o destruir (<em>Burn</em>); las transferencias son nativas y sin costo de script.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button id="m3a-reset" class="btn btn-secondary" type="button">Reiniciar laboratorio</button>
+          </div>
+        </header>
+
+        <!-- Comparación rápida ERC-20 vs Cardano Native Assets -->
+        <div class="card comparison-strip">
+          <div class="comp-col">
+            <span class="tag tag-account">Ethereum (ERC-20 / ERC-721)</span>
+            <p>El token vive en un <code>mapping</code> dentro de un smart contract. <strong>Cada transferencia</strong> ejecuta código del contrato y paga gas de ejecución.</p>
+          </div>
+          <div class="comp-col">
+            <span class="tag tag-cardano">Cardano (Native Assets)</span>
+            <p>El token viaja dentro del <strong>UTXO</strong> junto con ADA (<code>Multi-Asset Value</code>). El script solo corre en <code>Mint</code> / <code>Burn</code>; <strong>transferir NO ejecuta ningún script</strong>.</p>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <!-- Izquierda: Configurador de Minting Policy y Acciones -->
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <span class="tag tag-output">Minting Policy + Acciones</span>
+                <h3>Emitir, Transferir y Quemar</h3>
+              </div>
+              <span class="mono-pill" id="m3a-script-status">Script: Inactivo</span>
+            </div>
+
+            <div class="form-stack">
+              <div class="field">
+                <span>1. Tipo de Minting Policy</span>
+                <div class="radio-group" id="m3a-policy-group">
+                  <button type="button" class="choice-btn active" data-policy="oneshot">
+                    <strong>One-Shot NFT</strong>
+                    <small>Consume seed#0 (único)</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-policy="sig">
+                    <strong>Sig Policy</strong>
+                    <small>Firma de Alice (FT)</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-policy="timelock">
+                    <strong>Time-Locked</strong>
+                    <small>Cierra en slot 60k</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="two-col-inputs">
+                <label class="field">
+                  <span>2. Asset Name</span>
+                  <input type="text" id="m3a-asset-name" value="CardanoPass01" maxlength="20" class="text-input">
+                </label>
+                <label class="field">
+                  <span>3. Cantidad</span>
+                  <input type="number" id="m3a-asset-qty" value="1" min="1" max="10000" step="1" class="text-input">
+                </label>
+              </div>
+
+              <div class="field">
+                <span>4. Contexto de la tx que evalúa la policy (Mint y Burn)</span>
+                <div class="checkbox-row">
+                  <label class="chip-check"><input type="checkbox" id="m3a-sig-alice" checked> Alice en <code>tx.extra_signatories</code></label>
+                </div>
+              </div>
+              <label class="field">
+                <span><code>validity_range.upper_bound</code>: slot <strong id="m3a-upper-label" class="mono">55.000</strong></span>
+                <input type="range" id="m3a-upper-bound" min="50000" max="70000" step="1000" value="55000">
+              </label>
+
+              <div class="mental-model-box" style="margin-top: 2px;">
+                <strong>Identificador único en el Ledger (<code>PolicyID.AssetNameHex</code>):</strong>
+                <code id="m3a-asset-id-preview">...</code>
+              </div>
+
+              <div class="action-row">
+                <button id="m3a-btn-mint" class="btn btn-primary" type="button">✦ 1. Mintear Asset</button>
+                <button id="m3a-btn-transfer" class="btn btn-secondary" type="button" disabled>→ 2. Transferir a Bob</button>
+                <button id="m3a-btn-burn" class="btn btn-danger" type="button" disabled>🔥 3. Quemar (Burn)</button>
+              </div>
+            </div>
+
+            <div class="event-log" id="m3a-log"></div>
+          </div>
+
+          <!-- Derecha: Estado de UTXOs y min-ADA en vivo -->
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <span class="tag tag-cardano">Multi-Asset UTXOs</span>
+                <h3>Cómo viajan los Tokens dentro del UTXO</h3>
+              </div>
+              <span class="mono-pill" id="m3a-minada-badge">min-ADA: 1.00 ₳</span>
+            </div>
+
+            <div class="utxo-board" id="m3a-utxo-board"></div>
+
+            <div class="mental-model-box">
+              <strong>¿Por qué sube el <code>min-ADA</code> con los tokens?</strong>
+              <span id="m3a-minada-explain">
+                Cada UTXO ocupa espacio en la RAM de todos los nodos. Al sumar Native Assets, aumenta el tamaño en bytes del output y el protocolo exige un depósito mínimo mayor de ADA acompañando al token (que recuperás al quemarlo o consolidarlo).
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist 3A -->
+        <div class="card takeaway-card">
+          <div class="takeaway-header">
+            <h3>Pruebas del laboratorio (completá las 3 para dominar 3A)</h3>
+            <span class="badge" id="m3a-progress">0 / 3 pruebas</span>
+          </div>
+          <ul class="takeaway-list">
+            <li id="m3a-check-mint">
+              <span class="status-icon">○</span>
+              <span><strong>Mint:</strong> Ejecutá la Minting Policy para crear un Native Asset y observá cómo sube el <code>min-ADA</code> del UTXO.</span>
+            </li>
+            <li id="m3a-check-transfer">
+              <span class="status-icon">○</span>
+              <span><strong>Transfer sin script:</strong> Enviá el asset a Bob y comprobá que la Minting Policy <strong>no se ejecuta</strong>.</span>
+            </li>
+            <li id="m3a-check-burn">
+              <span class="status-icon">○</span>
+              <span><strong>Burn (cantidad negativa):</strong> Quemá el asset ejecutando nuevamente la Minting Policy y liberando el <code>min-ADA</code> extra.</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== MÓDULO 3B ==================== -->
+      <section id="view-mod-3b" class="module-view" aria-labelledby="title-3b">
+        <header class="module-header">
+          <div>
+            <span class="eyebrow">Bloque 3 · Ecosistema y Capacidades</span>
+            <h2 id="title-3b">Tiempo (Epochs), Staking Líquido y Casos de Uso</h2>
+            <p class="subtitle">
+              Explorá cómo mide el tiempo <strong>Ouroboros</strong>, por qué delegar ADA nunca bloquea tus fondos, y qué patrones reales se construyen sobre Cardano.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button id="m3b-reset" class="btn btn-secondary" type="button">Reiniciar simulación</button>
+          </div>
+        </header>
+
+        <!-- Simulador de Epochs y Staking Líquido -->
+        <div class="card">
+          <div class="lifecycle-head">
+            <div>
+              <span class="tag tag-cardano">Consenso Ouroboros · 1 Slot = 1s · 1 Epoch = 5 días</span>
+              <h3>Simulador de Staking Líquido (sin bloqueo ni slashing)</h3>
+            </div>
+            <div class="lifecycle-actions">
+              <button id="m3b-spend-btn" class="btn btn-secondary btn-sm" type="button">💸 Gastar 200 ₳ ahora</button>
+              <button id="m3b-next-epoch" class="btn btn-primary btn-sm" type="button">Avanzar al siguiente Epoch →</button>
+            </div>
+          </div>
+
+          <div class="epoch-timeline" id="m3b-timeline">
+            <div class="epoch-card active" data-epoch="0">
+              <span class="epoch-num">Epoch N</span>
+              <strong>Delegación</strong>
+              <small>Certificado a POOL-A</small>
+            </div>
+            <div class="epoch-card" data-epoch="1">
+              <span class="epoch-num">Epoch N+1</span>
+              <strong>Snapshot</strong>
+              <small>Foto del saldo libre</small>
+            </div>
+            <div class="epoch-card" data-epoch="2">
+              <span class="epoch-num">Epoch N+2</span>
+              <strong>Active Stake</strong>
+              <small>Pool produce bloques</small>
+            </div>
+            <div class="epoch-card" data-epoch="3">
+              <span class="epoch-num">Epoch N+3</span>
+              <strong>Rewards ₳</strong>
+              <small>Se acreditan en N+4</small>
+            </div>
+          </div>
+
+          <div class="metrics-strip" style="margin-top: 14px;">
+            <div class="metric-box">
+              <span class="metric-label">Saldo libre de Alice</span>
+              <strong class="metric-val" id="m3b-balance">1,000.00 ₳</strong>
+              <small>100% líquido y gastable</small>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Stake en Snapshot</span>
+              <strong class="metric-val" id="m3b-snapshot">—</strong>
+              <small>Registrado al inicio de N+1</small>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Pool Delegado</span>
+              <strong class="metric-val">POOL-A</strong>
+              <small>Claves de gasto siguen en Alice</small>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Recompensas calculadas</span>
+              <strong class="metric-val" id="m3b-rewards">0.00 ₳</strong>
+              <small>Auto-compounding</small>
+            </div>
+          </div>
+
+          <div class="alert-box" id="m3b-epoch-msg" style="margin-top: 14px;"></div>
+        </div>
+
+        <!-- Catálogo interactivo de Casos de Uso -->
+        <div class="card">
+          <div class="takeaway-header">
+            <div>
+              <h3 style="margin: 0;">Catálogo de Patrones y Casos de Uso en Cardano</h3>
+              <p class="helper-text" style="margin: 4px 0 0;">
+                Hacé clic en al menos 3 patrones (y completá un ciclo de staking hasta N+3) para marcar el módulo 3B.
+              </p>
+            </div>
+            <span class="badge" id="m3b-progress">Staking: pendiente · Patrones: 0 / 3</span>
+          </div>
+
+          <div class="usecase-grid" id="m3b-usecase-grid"></div>
+          <div class="layer-detail-grid" id="m3b-usecase-detail" style="margin-top: 14px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MÓDULO 4A ==================== -->
+      <section id="view-mod-4a" class="module-view" aria-labelledby="title-4a">
+        <header class="module-header">
+          <div>
+            <span class="eyebrow">Bloque 4 · Modo Vivo (Solo lectura)</span>
+            <h2 id="title-4a">Visor en Vivo de tu Yaci Devnet (<code>:8080</code>)</h2>
+            <p class="subtitle">
+              Consultá en tiempo real la API REST compatible con Blockfrost de <strong>Yaci Store</strong> para inspeccionar el último bloque, los parámetros del protocolo y los UTXOs reales de tus cuentas o scripts de <code>my-protocol</code>.
+            </p>
+          </div>
+          <div class="header-actions">
+            <span class="status-pill" id="m4a-conn-pill">
+              <span class="status-dot dot-offline" id="m4a-conn-dot"></span>
+              <span id="m4a-conn-label">Sin conectar</span>
+            </span>
+          </div>
+        </header>
+
+        <!-- Barra de conexión -->
+        <div class="card">
+          <div class="live-toolbar">
+            <label class="field" style="flex: 1; min-width: 240px;">
+              <span>Base URL de Yaci Store REST</span>
+              <input type="text" id="m4a-base-url" class="text-input" value="http://localhost:8080/api/v1">
+            </label>
+            <div class="live-toolbar-actions">
+              <button id="m4a-btn-connect" class="btn btn-primary" type="button">◉ Conectar / Actualizar</button>
+              <button id="m4a-btn-demo" class="btn btn-secondary" type="button">✦ Cargar Snapshot Demo</button>
+              <label class="chip-check" style="margin: 0;">
+                <input type="checkbox" id="m4a-auto-refresh"> Auto (5s)
+              </label>
+            </div>
+          </div>
+
+          <div class="alert-box" id="m4a-status-msg" style="margin-top: 12px;">
+            Presioná <strong>Conectar / Actualizar</strong> si tu Devnet está encendida, o <strong>Cargar Snapshot Demo</strong> para probar el visor sin Docker.
+          </div>
+        </div>
+
+        <!-- Métricas del Ledger en vivo -->
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <span class="metric-label">Último Bloque</span>
+            <strong class="metric-val" id="m4a-block-height">—</strong>
+            <small id="m4a-block-hash">Hash: —</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Slot / Epoch</span>
+            <strong class="metric-val" id="m4a-slot-epoch">—</strong>
+            <small>Protocol Magic 42 (Devnet)</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Parámetros Fee</span>
+            <strong class="metric-val" id="m4a-fee-params">—</strong>
+            <small><code>min_fee_a</code> (por byte) / <code>min_fee_b</code> (fijo)</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Balance Total (BigInt)</span>
+            <strong class="metric-val" id="m4a-total-ada">—</strong>
+            <small id="m4a-utxo-summary">0 UTXOs</small>
+          </div>
+        </div>
+
+        <!-- Selector de dirección y tablero UTXO -->
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <span class="tag tag-cardano">Consulta REST · /addresses/{addr}/utxos</span>
+              <h3>Inspeccionar UTXOs de una Dirección</h3>
+            </div>
+            <div class="preset-row" id="m4a-presets">
+              <button type="button" class="btn btn-sm btn-secondary" data-preset="alice">Alice</button>
+              <button type="button" class="btn btn-sm btn-secondary" data-preset="bob">Bob</button>
+              <button type="button" class="btn btn-sm btn-secondary" data-preset="charlie">Charlie</button>
+            </div>
+          </div>
+
+          <div class="addr-search-row">
+            <input type="text" id="m4a-address-input" class="text-input" placeholder="Pegá cualquier dirección addr_test1... (usuario o script)">
+            <button id="m4a-btn-query-addr" class="btn btn-primary" type="button">Consultar UTXOs</button>
+          </div>
+
+          <div class="utxo-board" id="m4a-utxo-board" style="margin-top: 14px;"></div>
+        </div>
+
+        <!-- Inspector JSON crudo -->
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <span class="tag tag-neutral">Respuesta REST cruda</span>
+              <h3>JSON devuelto por Yaci Store</h3>
+            </div>
+            <span class="mono-pill" id="m4a-endpoint-pill">GET /addresses/.../utxos</span>
+          </div>
+          <pre class="code-inspector" id="m4a-raw-json">{ "status": "Esperando consulta..." }</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script defer src="js/mod-1a.js"></script>
+  <script defer src="js/mod-1b.js"></script>
+  <script defer src="js/mod-2a.js"></script>
+  <script defer src="js/mod-2b.js"></script>
+  <script defer src="js/mod-3a.js"></script>
+  <script defer src="js/mod-3b.js"></script>
+  <script defer src="js/mod-4a.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
