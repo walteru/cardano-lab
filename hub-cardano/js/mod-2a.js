@@ -115,6 +115,52 @@ window.CardanoHub.Mod2A = (function () {
     render();
   }
 
+  // Entrada propia de quien envía la transacción: paga la comisión y recibe el cambio
+  const FEE_INPUT_ADA = 10;
+  const SCRIPT_TX_FEE = 0.3;
+
+  /** @param {boolean} passed @returns {void} */
+  function renderDepositFlow(passed) {
+    const done = state.evaluated;
+    const approved = done && passed;
+    const born = !done ? 'Se creará si se aprueba' : approved ? 'UTXO nuevo' : 'No se crea';
+
+    window.CardanoHub.TxFlow.render(document.getElementById('m2a-flow'), [
+      {
+        title: `Intento de gasto con ${state.redeemer}`,
+        status: !done ? 'pending' : approved ? 'accepted' : 'rejected',
+        statusLabel: !done ? 'Sin ejecutar' : approved ? 'Aprobada ✓' : 'Rechazada ✗',
+        inputs: [
+          {
+            id: 'escrow#0',
+            owner: 'Script Escrow',
+            ada: 100,
+            state: !done ? 'Bloqueado' : approved ? 'Consumido' : 'Sigue disponible en el script',
+            extra: '+ Inline Datum'
+          },
+          {
+            id: 'wallet#0',
+            owner: 'Quien envía la tx',
+            ada: FEE_INPUT_ADA,
+            state: approved ? 'Consumido' : 'Disponible'
+          }
+        ],
+        outputs: [
+          { id: 'Salida #0', owner: state.recipient, ada: 100, state: born },
+          { id: 'Salida #1', owner: 'Cambio de quien envía', ada: FEE_INPUT_ADA - SCRIPT_TX_FEE, state: born, kind: 'change' }
+        ],
+        fee: SCRIPT_TX_FEE,
+        feeLabel: 'Comisión de ejemplo'
+      }
+    ]);
+
+    document.getElementById('m2a-flow-status').textContent = !done
+      ? 'El depósito está en escrow#0. El validador se ejecuta cuando una transacción intenta gastarlo.'
+      : approved
+        ? `El validador aprobó el gasto: escrow#0 se consume y nace un UTXO de 100 ₳ para ${state.recipient}.`
+        : 'El validador rechazó el gasto: escrow#0 sigue en el registro con sus 100 ₳ y el mismo Datum.';
+  }
+
   function renderMissions() {
     const count = completedMissions.size;
     const badge = document.getElementById('m2a-missions-progress');
@@ -183,14 +229,19 @@ window.CardanoHub.Mod2A = (function () {
       datum: DATUM,
       redeemer: state.redeemer,
       tx: {
-        inputs: ['escrow#0 (100 ADA)'],
-        outputs: [{ address: `addr_test1_${state.recipient.toLowerCase()}...`, lovelace: 100_000_000 }],
+        inputs: ['escrow#0 (100 ADA)', `wallet#0 (${FEE_INPUT_ADA} ADA)`],
+        outputs: [
+          { address: `addr_test1_${state.recipient.toLowerCase()}...`, lovelace: 100_000_000 },
+          { address: 'addr_test1_cambio...', lovelace: Math.round((FEE_INPUT_ADA - SCRIPT_TX_FEE) * 1_000_000) }
+        ],
+        fee: SCRIPT_TX_FEE * 1_000_000,
         extra_signatories: getActiveSignatories().map((s) => `pkh_${s.toLowerCase()}`),
         validity_range: { lower_bound_slot: state.slot, upper_bound_slot: state.slot + 300 }
       }
     };
     document.getElementById('m2a-context-json').textContent = JSON.stringify(ctx, null, 2);
 
+    renderDepositFlow(passed);
     renderMissions();
   }
 

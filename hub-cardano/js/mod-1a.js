@@ -184,6 +184,98 @@ window.CardanoHub.Mod1A = (function () {
     render();
   }
 
+  /**
+   * Transacciones del experimento actual para el diagrama de entradas y salidas.
+   * @returns {object[]} modelos TxFlowModel (ver tx-flow.js)
+   */
+  function flowModels() {
+    const done = state.stepDone;
+    const born = done ? 'UTXO nuevo' : 'Se creará';
+    const spent = done ? 'Consumida' : 'Disponible';
+    const accepted = { status: done ? 'accepted' : 'pending', statusLabel: done ? 'Aplicada ✓' : 'Sin ejecutar' };
+    const rejected = { status: done ? 'rejected' : 'pending', statusLabel: done ? 'Rechazada ✗' : 'Sin ejecutar' };
+    const change = (total, sent) => +(total - sent - FEE).toFixed(2);
+
+    if (state.exp === 'transfer') {
+      return [
+        {
+          ...accepted,
+          title: 'Tx1: Alice paga 25 ₳ a Bob',
+          inputs: [{ id: 'tx0#0', owner: 'Alice', ada: 100, state: spent }],
+          outputs: [
+            { id: 'tx1#0', owner: 'Bob', ada: 25, state: born },
+            { id: 'tx1#1', owner: 'Cambio de Alice', ada: change(100, 25), state: born, kind: 'change' }
+          ],
+          fee: FEE,
+          note: 'El UTXO de Bob <code>tx0#1</code> (20 ₳) no participa: sigue igual antes y después.'
+        }
+      ];
+    }
+
+    if (state.exp === 'double-spend') {
+      return [
+        {
+          ...accepted,
+          title: 'Tx1: Alice paga 60 ₳ a Bob',
+          inputs: [{ id: 'tx0#0', owner: 'Alice', ada: 100, state: spent }],
+          outputs: [
+            { id: 'tx1#0', owner: 'Bob', ada: 60, state: born },
+            { id: 'tx1#1', owner: 'Cambio de Alice', ada: change(100, 60), state: born, kind: 'change' }
+          ],
+          fee: FEE
+        },
+        {
+          ...rejected,
+          title: 'Tx2: Alice paga 60 ₳ a Carol',
+          inputs: [{ id: 'tx0#0', owner: 'Alice', ada: 100, state: done ? 'Ya consumida por Tx1' : 'Disponible' }],
+          outputs: [
+            { id: 'tx2#0', owner: 'Carol', ada: 60, state: done ? 'No se crea' : 'Se creará' },
+            { id: 'tx2#1', owner: 'Cambio de Alice', ada: change(100, 60), state: done ? 'No se crea' : 'Se creará', kind: 'change' }
+          ],
+          fee: FEE,
+          note: 'Las dos transacciones apuntan a la misma entrada, <code>tx0#0</code>: solo una puede consumirla.'
+        }
+      ];
+    }
+
+    return [
+      {
+        ...accepted,
+        title: 'Tx de Bob: suma 10 ₳ al pool',
+        inputs: [
+          { id: 'pool#0', owner: 'Script Pool', ada: 200, state: spent },
+          { id: 'txB#0', owner: 'Bob', ada: 50, state: spent }
+        ],
+        outputs: [
+          { id: 'pool_v2#0', owner: 'Script Pool', ada: 210, state: born },
+          { id: 'txB2#1', owner: 'Cambio de Bob', ada: change(50, 10), state: born, kind: 'change' }
+        ],
+        fee: FEE
+      },
+      {
+        ...rejected,
+        title: 'Tx de Carol: suma 10 ₳ al pool',
+        inputs: [
+          { id: 'pool#0', owner: 'Script Pool', ada: 200, state: done ? 'Ya consumida por Bob' : 'Disponible' },
+          { id: 'txC#0', owner: 'Carol', ada: 50, state: done ? 'Sigue disponible' : 'Disponible' }
+        ],
+        outputs: [
+          { id: 'txC2#0', owner: 'Script Pool', ada: 210, state: done ? 'No se crea' : 'Se creará' },
+          { id: 'txC2#1', owner: 'Cambio de Carol', ada: change(50, 10), state: done ? 'No se crea' : 'Se creará', kind: 'change' }
+        ],
+        fee: FEE,
+        note: 'Carol conserva sus 50 ₳ y puede armar otra transacción que use <code>pool_v2#0</code>.'
+      }
+    ];
+  }
+
+  function flowStatusText() {
+    if (!state.stepDone) return 'Transacción preparada. Ejecutá el experimento para ver qué entrada se consume.';
+    if (state.exp === 'transfer') return 'Se consumió tx0#0 y nacieron dos UTXOs: 25 ₳ para Bob y 74.83 ₳ de cambio para Alice. La comisión fue de 0.17 ₳.';
+    if (state.exp === 'double-spend') return 'Tx1 consumió tx0#0. Tx2 fue rechazada porque esa entrada ya no existe.';
+    return 'La transacción de Bob consumió pool#0. La de Carol fue rechazada y sus 50 ₳ siguen disponibles.';
+  }
+
   function renderControls() {
     const container = document.getElementById('m1a-controls');
     if (state.exp === 'transfer') {
@@ -267,6 +359,9 @@ window.CardanoHub.Mod1A = (function () {
           </div>`;
       })
       .join('');
+
+    window.CardanoHub.TxFlow.render(document.getElementById('m1a-flow'), flowModels());
+    document.getElementById('m1a-flow-status').textContent = flowStatusText();
 
     // Logs
     document.getElementById('m1a-acc-log').innerHTML = state.accLog

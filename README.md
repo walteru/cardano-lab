@@ -20,7 +20,7 @@ Empezá por la red, abrí un bloque de ejemplo y seguí la transferencia de Alic
 | [`hub-cardano/`](hub-cardano/) | Introducción visual, experimentos de eUTXO, contratos y staking, y visor de bloques | Un navegador |
 | [`transferencia-ada.html`](transferencia-ada.html) | Simulación paso a paso de una transferencia de ADA entre Alice y Bob | Un navegador |
 | [`my-protocol/`](my-protocol/) | Proyecto de ejemplo (gift card) con validadores en Aiken y código off-chain con MeshJS | Ver su [README](my-protocol/README.md) |
-| [`BITACORA_LAB.md`](BITACORA_LAB.md) | Bitácora: cuatro experimentos con `cardano-cli` sobre una Devnet local | Docker, si querés repetirlos |
+| [`BITACORA_LAB.md`](BITACORA_LAB.md) | Bitácora: cinco experimentos con `cardano-cli` sobre una Devnet local | Docker, si querés repetirlos |
 
 ## Empezar
 
@@ -36,15 +36,15 @@ Abrí <http://localhost:8000>. El hub es HTML, CSS y JavaScript sin dependencias
 
 | Módulo | Qué vas a experimentar |
 |---|---|
-| **1A · Cuentas vs. eUTXO** | Una transferencia, un intento de doble gasto y la contención sobre un UTXO compartido |
+| **1A · Cuentas vs. eUTXO** | Una transferencia, un intento de doble gasto y la contención sobre un UTXO compartido, con el diagrama de entradas y salidas |
 | **1B · Anatomía y ciclo de vida** | Armar una transacción: inputs, outputs, fee, min-ADA y su recorrido hasta el bloque |
 | **2A · Validador: Datum y Redeemer** | Un escrow que aprueba o rechaza el gasto según firmas, plazos y destinatario |
-| **2B · On-chain vs. off-chain** | Qué hace cada capa de una dApp, con equivalencias para quien viene de backend |
+| **2B · On-chain vs. off-chain** | El recorrido de un depósito y qué hace cada capa de una dApp, con equivalencias para quien viene de backend |
 | **3A · Native Assets y NFTs** | Mint, transferencia y burn bajo distintas minting policies |
-| **3B · Epochs, staking y casos de uso** | El ciclo de delegación y seis patrones reales del ecosistema |
-| **4A · Visor de Devnet** | Bloques y UTXOs de una Devnet local, o un snapshot de demostración |
+| **3B · Epochs, staking y casos de uso** | El ciclo de delegación, los turnos de los pools en cada slot y seis patrones reales del ecosistema |
+| **4A · Visor de Devnet** | Bloques consecutivos, pagos y UTXOs de una Devnet local, o una captura incluida en el hub |
 
-Leé primero la introducción del hub y después recorré los módulos en orden. El visor 4A también sirve para volver al concepto de bloque con datos de una red local o de una captura de ejemplo.
+Leé primero la introducción del hub, donde podés probar qué pasa con un pago cuando la cadena se divide en dos ramas, y después recorré los módulos en orden. El visor 4A también sirve para volver al concepto de bloque con datos de una red local o de una captura de ejemplo.
 
 ### Módulo 4A con una Devnet real
 

@@ -121,6 +121,8 @@
       });
     });
 
+    window.CardanoHub.ChainSim.init();
+
     window.CardanoHub.Mod1A.init(progress.mod1aExps, (isDone, exps) => {
       progress.mod1aDone = isDone;
       progress.mod1aExps = exps;

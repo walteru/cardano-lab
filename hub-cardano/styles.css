@@ -430,6 +430,8 @@ code, pre, .mono {
 
 .mono-pill {
   font-family: var(--font-mono);
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 12px;
   padding: 4px 9px;
   border-radius: 6px;
@@ -1906,6 +1908,516 @@ code, pre, .mono {
     top: calc(50% - 5px);
     left: -15px;
     transform: rotate(-45deg);
+  }
+}
+
+/* ==================== DIAGRAMAS Y RECORRIDOS ==================== */
+[hidden] {
+  display: none !important;
+}
+
+.card-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chain-blocks,
+.chain-payments,
+.txf ul,
+.journey-steps,
+.slot-line,
+.block-list,
+.block-tx ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Entradas y salidas de una transacción */
+.txf-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.txf {
+  min-width: 0;
+  padding: 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.txf-accepted {
+  border-color: var(--ok-border);
+}
+
+.txf-rejected {
+  border-color: var(--err-border);
+  border-style: dashed;
+}
+
+.txf-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.txf h4,
+.txf h5,
+.block-tx h5 {
+  margin: 0;
+}
+
+.txf h5,
+.block-tx h5 {
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.txf-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+}
+
+.txf ul {
+  display: grid;
+  gap: 8px;
+}
+
+.txf-item,
+.txf-fee p {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  font-size: 13px;
+}
+
+.txf-item {
+  display: grid;
+  gap: 2px;
+}
+
+.txf-item code {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.txf-change,
+.txf-fee p {
+  border-style: dashed;
+}
+
+.txf-amount {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.txf-state {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.txf-out,
+.txf-fee {
+  position: relative;
+}
+
+.txf-out::before {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  color: var(--accent);
+  font-weight: 700;
+  content: "↓";
+}
+
+.txf-fee {
+  margin-top: -14px;
+}
+
+.txf-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-top: 12px;
+}
+
+.txf-bar span {
+  flex-basis: 0;
+  min-width: 4px;
+  border-radius: 3px;
+}
+
+.txf-bar-pay {
+  background: #059669;
+}
+
+.txf-bar-change {
+  background: #60a5fa;
+}
+
+.txf-bar-fee {
+  background: #b45309;
+}
+
+.txf-equation,
+.txf-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.txf-note {
+  color: var(--text-muted);
+}
+
+/* Dos ramas */
+.chain-controls {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.chain-controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chain-controls legend {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chain-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chain-payments {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.chain-payments li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  font-size: 14px;
+}
+
+.chain-count {
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+
+.chain-common h4,
+.chain-lane h4 {
+  margin: 0 0 6px;
+}
+
+.chain-fork {
+  margin: 12px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.chain-lanes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.chain-lane {
+  min-width: 0;
+  padding: 10px 8px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.chain-lane.followed {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.chain-state {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chain-blocks {
+  display: grid;
+  gap: 8px;
+}
+
+.chain-block {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.chain-block.has-payment {
+  border-left: 4px solid #059669;
+}
+
+.chain-block code {
+  white-space: nowrap;
+}
+
+.chain-payment {
+  font-weight: 600;
+  color: var(--ok-text);
+}
+
+/* Recorrido del depósito */
+.arch-node.flow-highlight.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25);
+}
+
+.journey {
+  margin-bottom: 16px;
+}
+
+.journey-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.journey-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.journey-steps {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  counter-reset: paso;
+}
+
+.journey-steps li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  counter-increment: paso;
+}
+
+.journey-steps strong::before {
+  content: counter(paso) ". ";
+}
+
+.journey-steps small {
+  color: var(--text-muted);
+}
+
+.journey-steps .done {
+  border-left-color: #059669;
+}
+
+.journey-steps .current {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+/* Slots y bloques: listas de botones */
+.slot-line,
+.block-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.slot-btn,
+.block-btn {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.block-btn code {
+  overflow-wrap: anywhere;
+}
+
+.slot-empty,
+.slot-missed {
+  border-style: dashed;
+  background: var(--surface-alt);
+}
+
+.slot-fork {
+  border-color: #b45309;
+}
+
+.slot-result {
+  font-weight: 700;
+}
+
+.slot-btn[aria-pressed="true"],
+.block-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25);
+}
+
+.slot-btn:focus-visible,
+.block-btn:focus-visible,
+.utxo-select-item:focus-visible,
+.arch-node:focus-visible,
+:where(.module-view) .btn:focus-visible {
+  outline: 3px solid var(--accent-hover);
+  outline-offset: 2px;
+}
+
+.slot-detail {
+  margin-bottom: 12px;
+}
+
+.detail-box dl {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.detail-box dt {
+  font-weight: 600;
+}
+
+.detail-box dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.block-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.block-detail .block-links {
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.block-links .link-ok {
+  color: var(--ok-text);
+}
+
+.block-links .link-bad {
+  color: var(--err-text);
+}
+
+.block-tx {
+  overflow-wrap: anywhere;
+}
+
+.detail-box .block-tx ul {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.block-tx li {
+  display: grid;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+
+@media (min-width: 760px) {
+  .txf-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 44px;
+    row-gap: 10px;
+  }
+
+  .txf-cols > section:first-child {
+    grid-row: span 2;
+  }
+
+  .txf-out::before {
+    top: 45%;
+    left: -29px;
+    content: "→";
+  }
+
+  .txf-fee {
+    margin-top: 0;
+  }
+
+  .chain-payments,
+  .block-detail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chain-lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chain-blocks {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .journey-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 

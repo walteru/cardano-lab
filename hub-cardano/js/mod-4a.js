@@ -8,15 +8,9 @@ window.CardanoHub.Mod4A = (function () {
     charlie: 'addr_test1qr9xuxclxgx4gw3y4h4tcz4yvfmrt3e5nd3elphhf00a67xnrv5vjcv6tzehj2nnjj4cth4ndzyuf4asvvkgzeac2hfqk0za93'
   };
 
-  // Snapshot para usar con Docker apagado. Los UTXOs de Alice y Bob y los parámetros de fee salen de
-  // BITACORA_LAB.md; el bloque y el UTXO de Charlie (con token y datum) son ilustrativos.
+  // Snapshot para usar con Docker apagado. Los bloques salen de captura-devnet.js; los UTXOs de Alice y Bob y
+  // los parámetros de fee, de BITACORA_LAB.md. El UTXO de Charlie (con token y datum) es ilustrativo.
   const DEMO_DATA = {
-    latestBlock: {
-      height: 1043,
-      slot: 41892,
-      epoch: 69,
-      hash: '8e41b9c02d7f113a...demo_snapshot'
-    },
     protocolParams: {
       min_fee_a: 44, // lovelace por byte (txFeePerByte)
       min_fee_b: 155381 // lovelace fijos (txFeeFixed)
@@ -232,7 +226,8 @@ window.CardanoHub.Mod4A = (function () {
     throw new Error(`la dirección supera los ${PAGE_SIZE * MAX_PAGES} UTXOs que admite este visor`);
   }
 
-  async function refreshLive() {
+  /** @param {boolean} [reloadBlocks] vuelve a traer los últimos bloques @returns {Promise<void>} */
+  async function refreshLive(reloadBlocks = false) {
     const seq = ++requestSeq;
     const baseUrl = document.getElementById('m4a-base-url').value.trim().replace(/\/+$/, '');
     const address = document.getElementById('m4a-address-input').value.trim() || PRESETS.alice;
@@ -262,11 +257,13 @@ window.CardanoHub.Mod4A = (function () {
       );
       renderLedgerHeader(latestBlock, params);
       renderUtxos(utxos, address);
+      window.CardanoHub.BlockViewer.showLive(baseUrl, latestBlock.height ?? latestBlock.number, reloadBlocks);
       markCompleted();
     } catch (err) {
       if (seq !== requestSeq) return;
       stopAutoRefresh();
       clearLedgerData();
+      window.CardanoHub.BlockViewer.clear();
       const isFileProto = window.location.protocol === 'file:';
       const corsTip = isFileProto
         ? '<br><small>Nota: abriste el hub por <code>file://</code>; si la Devnet está encendida pero el navegador bloquea CORS, servilo con <code>python3 -m http.server 8000 --directory hub-cardano</code>.</small>'
@@ -281,6 +278,7 @@ window.CardanoHub.Mod4A = (function () {
   }
 
   function loadDemoSnapshot() {
+    const wasDemo = mode === 'demo';
     requestSeq += 1; // descarta cualquier consulta en vivo pendiente
     stopAutoRefresh();
     const address = document.getElementById('m4a-address-input').value.trim() || PRESETS.alice;
@@ -289,11 +287,14 @@ window.CardanoHub.Mod4A = (function () {
     setConnectionUI(
       'demo',
       'Modo Snapshot Demo',
-      '<strong>Modo Snapshot Demo activo:</strong> los UTXOs de Alice y Bob y los parámetros de fee son los registrados en la bitácora del laboratorio (<code>BITACORA_LAB.md</code>); el bloque y el UTXO de Charlie son ilustrativos. Probá cambiar entre Alice, Bob y Charlie.',
+      '<strong>Modo Snapshot Demo activo:</strong> los bloques son una captura real de una Devnet; los UTXOs de Alice y Bob y los parámetros de fee son los registrados en la bitácora del laboratorio (<code>BITACORA_LAB.md</code>). El UTXO de Charlie es ilustrativo. Probá cambiar entre Alice, Bob y Charlie.',
       'warn'
     );
-    renderLedgerHeader(DEMO_DATA.latestBlock, DEMO_DATA.protocolParams);
+    const { blocks } = window.CardanoHub.DEVNET_CAPTURE;
+    const last = blocks[blocks.length - 1];
+    renderLedgerHeader({ ...last, height: last.number }, DEMO_DATA.protocolParams);
     renderUtxos(utxos, address);
+    if (!wasDemo) window.CardanoHub.BlockViewer.showCapture();
     markCompleted();
   }
 
@@ -310,6 +311,14 @@ window.CardanoHub.Mod4A = (function () {
     onProgressChange = progressCallback;
     completed = Boolean(savedCompleted);
 
+    window.CardanoHub.BlockViewer.init({
+      fetchJson,
+      escapeHtml,
+      shortHash,
+      lovelaceToAda,
+      names: { [PRESETS.alice]: 'Alice', [PRESETS.bob]: 'Bob', [PRESETS.charlie]: 'Charlie' }
+    });
+
     const addrInput = document.getElementById('m4a-address-input');
     addrInput.value = PRESETS.alice;
 
@@ -325,7 +334,7 @@ window.CardanoHub.Mod4A = (function () {
       });
     });
 
-    document.getElementById('m4a-btn-connect').addEventListener('click', refreshLive);
+    document.getElementById('m4a-btn-connect').addEventListener('click', () => refreshLive(true));
     document.getElementById('m4a-btn-query-addr').addEventListener('click', () => {
       if (mode === 'demo') {
         loadDemoSnapshot();

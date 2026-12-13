@@ -122,13 +122,14 @@ window.CardanoHub.Mod1B = (function () {
 
   function renderInputs() {
     const list = document.getElementById('m1b-inputs-list');
+    const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.utxoId : null;
     list.innerHTML = AVAILABLE_UTXOS.map((u) => {
       const selected = state.selectedIds.has(u.id);
       const assetBadge = u.assets.length
         ? `<span class="badge badge-warn">${u.assets[0]}</span>`
         : `<span class="badge">Solo ADA</span>`;
       return `
-        <button type="button" class="utxo-select-item ${selected ? 'selected' : ''}" data-utxo-id="${u.id}">
+        <button type="button" class="utxo-select-item ${selected ? 'selected' : ''}" data-utxo-id="${u.id}" aria-pressed="${selected}">
           <div class="utxo-select-meta">
             <span class="utxo-select-id">${u.id}</span>
             <div>${assetBadge}</div>
@@ -149,6 +150,8 @@ window.CardanoHub.Mod1B = (function () {
         if (state.step > 1) state.step = 1;
         render();
       });
+      // La lista se vuelve a crear en cada cambio: devolver el foco a quien navega con teclado
+      if (btn.dataset.utxoId === focusedId) btn.focus();
     });
   }
 
@@ -188,6 +191,58 @@ window.CardanoHub.Mod1B = (function () {
     }
 
     container.innerHTML = rows.join('');
+  }
+
+  function renderFlow(tx) {
+    const included = state.step === STEPS.length - 1;
+    const born = included ? 'UTXO nuevo' : 'Se creará';
+    const outputs = [
+      {
+        id: 'Salida #0',
+        owner: 'Bob',
+        ada: state.sendAda,
+        state: born,
+        extra: [state.includeToken ? '+ 1 LabPass NFT' : '', state.includeDatum ? '+ Inline Datum' : ''].filter(Boolean).join(' ')
+      }
+    ];
+    if (state.extraOutput) outputs.push({ id: 'Salida #1', owner: 'Carol', ada: tx.carolAda, state: born });
+    if (tx.changeAda > 0) {
+      outputs.push({
+        id: `Salida #${outputs.length}`,
+        owner: 'Cambio de Alice',
+        ada: tx.changeAda,
+        state: born,
+        kind: 'change',
+        extra: tx.changeIncludesNft ? '+ 1 LabPass NFT' : ''
+      });
+    }
+
+    window.CardanoHub.TxFlow.render(document.getElementById('m1b-flow'), [
+      {
+        title: `Paso ${state.step + 1}: ${STEPS[state.step].name}`,
+        status: !tx.isValid ? 'rejected' : included ? 'accepted' : 'pending',
+        statusLabel: !tx.isValid ? 'Requiere ajuste' : included ? 'Incluida en un bloque ✓' : 'Todavía no cambia el registro',
+        inputs: tx.selectedUtxos.map((u) => ({
+          id: u.id,
+          owner: 'Alice',
+          ada: u.ada,
+          state: included ? 'Consumida' : 'Elegida, sin gastar',
+          extra: u.assets.length ? `+ ${u.assets[0]}` : ''
+        })),
+        outputs,
+        fee: tx.feeAda,
+        feeLabel: state.step === 0 ? 'Comisión estimada' : 'Comisión',
+        balanced: tx.rawChange >= 0,
+        digits: 6,
+        note: tx.isValid ? '' : tx.errors.join(' ')
+      }
+    ]);
+
+    document.getElementById('m1b-flow-status').textContent = !tx.isValid
+      ? `La transacción no es válida: ${tx.errors.join(' ')}`
+      : included
+        ? 'El bloque incluyó la transacción: las entradas se consumieron y las salidas ya son UTXOs nuevos.'
+        : 'Las entradas siguen sin gastar hasta que un bloque incluya la transacción.';
   }
 
   function renderInspector(tx) {
@@ -279,6 +334,7 @@ window.CardanoHub.Mod1B = (function () {
 
     renderInputs();
     renderOutputs(tx);
+    renderFlow(tx);
     renderStepper(tx);
     renderInspector(tx);
 

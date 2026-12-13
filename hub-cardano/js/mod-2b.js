@@ -64,20 +64,124 @@ window.CardanoHub.Mod2B = (function () {
     }
   };
 
+  // Estados del registro que usan los flujos. Importes y comisiones de ejemplo.
+  const LEDGER_LOCK_BEFORE = ['<code>alice#0</code>: 150 ₳ de Alice, disponible'];
+  const LEDGER_LOCK_AFTER = [
+    '<code>alice#0</code>: consumido',
+    '<code>escrow#0</code>: 100 ₳ en la dirección del script, con su Datum',
+    '<code>alice#1</code>: 49,82 ₳ de cambio para Alice (comisión: 0,18 ₳)'
+  ];
+  const LEDGER_UNLOCK_BEFORE = [
+    '<code>escrow#0</code>: 100 ₳ en la dirección del script, disponible',
+    '<code>bob#0</code>: 10 ₳ de Bob, disponible'
+  ];
+  const LEDGER_UNLOCK_AFTER = [
+    '<code>escrow#0</code> y <code>bob#0</code>: consumidos',
+    '<code>bob#1</code>: 100 ₳ para Bob',
+    '<code>bob#2</code>: 9,70 ₳ de cambio para Bob (comisión: 0,30 ₳)'
+  ];
+
+  const UNLOCK_PREPARATION = [
+    {
+      layer: 'indexer',
+      title: 'Encontrar el depósito',
+      text: 'La aplicación consulta la dirección del script y encuentra <code>escrow#0</code> con su Datum.',
+      ledger: LEDGER_UNLOCK_BEFORE
+    },
+    {
+      layer: 'builder',
+      title: 'Preparar la transacción',
+      text: 'Usa <code>escrow#0</code> como entrada, adjunta el Redeemer <code>Claim</code> y declara el rango de validez. <code>bob#0</code> paga la comisión y sirve de colateral.',
+      ledger: LEDGER_UNLOCK_BEFORE
+    },
+    {
+      layer: 'wallet',
+      title: 'Firmar',
+      text: 'Bob revisa la transacción y la firma. El registro todavía no cambió.',
+      ledger: LEDGER_UNLOCK_BEFORE
+    }
+  ];
+
   const FLOWS = {
     lock: {
       title: 'Flujo 1: Lock (Alice deposita 100 ₳ en el Escrow)',
       desc: '<strong>Clave fundamental de eUTXO:</strong> al enviar fondos a una dirección de script, el <strong>Validador On-Chain NO se ejecuta</strong>. Solo se crea un UTXO común en esa dirección con el Inline Datum adjunto.',
       highlighted: ['wallet', 'builder', 'indexer', 'node'],
       skipped: ['validator'],
-      focusLayer: 'validator'
+      steps: [
+        {
+          layer: 'indexer',
+          title: 'Buscar fondos',
+          text: 'La aplicación consulta qué UTXOs puede gastar Alice y encuentra <code>alice#0</code>.',
+          ledger: LEDGER_LOCK_BEFORE
+        },
+        {
+          layer: 'builder',
+          title: 'Preparar el depósito',
+          text: 'Arma una salida de 100 ₳ hacia la dirección del script, con el Datum que fija las reglas, y otra con el cambio.',
+          ledger: LEDGER_LOCK_BEFORE
+        },
+        {
+          layer: 'wallet',
+          title: 'Firmar',
+          text: 'Alice revisa la transacción y la firma. El registro todavía no cambió.',
+          ledger: LEDGER_LOCK_BEFORE
+        },
+        {
+          layer: 'node',
+          title: 'Verificar sin ejecutar el validador',
+          text: 'El nodo comprueba firmas, entradas y balance. El validador no interviene porque nadie está gastando un UTXO del script.',
+          ledger: LEDGER_LOCK_BEFORE
+        },
+        {
+          layer: 'node',
+          title: 'Ver el efecto en el registro',
+          text: 'Un bloque incluye la transacción. El depósito queda en <code>escrow#0</code>, a la espera de que alguien intente gastarlo.',
+          ledger: LEDGER_LOCK_AFTER
+        }
+      ]
     },
     unlock: {
       title: 'Flujo 2: Unlock (Bob reclama los 100 ₳ del Escrow)',
       desc: 'Ahora sí intervienen <strong>todas las capas</strong>: el Indexador encuentra <code>escrow#0</code>, el Tx Builder adjunta el <code>Redeemer</code> + <code>Collateral</code> + <code>validity_range</code>, la Wallet firma y el Nodo ejecuta el <strong>Validador On-Chain</strong> para aprobar el gasto.',
       highlighted: ['wallet', 'builder', 'indexer', 'node', 'validator'],
       skipped: [],
-      focusLayer: 'validator'
+      steps: [
+        ...UNLOCK_PREPARATION,
+        {
+          layer: 'validator',
+          title: 'Ejecutar el validador: True',
+          text: 'El nodo ejecuta el validador. Firmó Bob, el plazo ya pasó y los 100 ₳ van hacia Bob: el gasto se aprueba.',
+          ledger: LEDGER_UNLOCK_BEFORE
+        },
+        {
+          layer: 'node',
+          title: 'Ver el efecto en el registro',
+          text: 'Un bloque incluye la transacción. El depósito se consume y Bob recibe un UTXO nuevo.',
+          ledger: LEDGER_UNLOCK_AFTER
+        }
+      ]
+    },
+    early: {
+      title: 'Flujo 3: Unlock rechazado (Bob reclama antes del plazo)',
+      desc: 'El recorrido es el mismo, pero el rango de validez todavía no pasó el <code>deadline_slot</code>. El <strong>Validador On-Chain</strong> devuelve <code>False</code> y el depósito queda donde estaba.',
+      highlighted: ['wallet', 'builder', 'indexer', 'node', 'validator'],
+      skipped: [],
+      steps: [
+        ...UNLOCK_PREPARATION,
+        {
+          layer: 'validator',
+          title: 'Ejecutar el validador: False',
+          text: 'Firmó Bob y los fondos van hacia Bob, pero el plazo no venció. Alcanza con que falle una regla para rechazar el gasto. Una dApp suele detectarlo antes de enviar, al evaluar la transacción off-chain.',
+          ledger: LEDGER_UNLOCK_BEFORE
+        },
+        {
+          layer: 'node',
+          title: 'Ver que el registro no cambió',
+          text: 'El nodo rechaza la transacción y no la incluye en un bloque. <code>escrow#0</code> sigue disponible para otro intento válido.',
+          ledger: LEDGER_UNLOCK_BEFORE
+        }
+      ]
     }
   };
 
@@ -114,6 +218,7 @@ window.CardanoHub.Mod2B = (function () {
 
   let activeLayer = 'wallet';
   let activeFlow = null;
+  let flowStep = 0;
   let quizAnswers = {};
   let onProgressChange = null;
 
@@ -151,6 +256,44 @@ window.CardanoHub.Mod2B = (function () {
         node.classList.remove('flow-highlight', 'flow-skipped');
       }
     });
+  }
+
+  /** @returns {void} */
+  function renderJourney() {
+    const panel = document.getElementById('m2b-journey');
+    panel.hidden = !activeFlow;
+    if (!activeFlow) return;
+
+    const { steps } = FLOWS[activeFlow];
+    const current = steps[flowStep];
+    document.getElementById('m2b-journey-steps').innerHTML = steps
+      .map(
+        (s, i) => `
+        <li class="${i === flowStep ? 'current' : i < flowStep ? 'done' : ''}" ${i === flowStep ? 'aria-current="step"' : ''}>
+          <strong>${s.title}</strong>
+          <small>${LAYERS[s.layer].title.replace(/^\d+\. /, '')}</small>
+        </li>`
+      )
+      .join('');
+    document.getElementById('m2b-journey-detail').innerHTML = `
+      <p><strong>Paso ${flowStep + 1} de ${steps.length}: ${current.title}.</strong> ${current.text}</p>
+      <p><strong>En el registro:</strong></p>
+      <ul>${current.ledger.map((l) => `<li>${l}</li>`).join('')}</ul>`;
+
+    // aria-disabled conserva el foco de teclado en los extremos del recorrido
+    document.getElementById('m2b-journey-prev').setAttribute('aria-disabled', String(flowStep === 0));
+    document.getElementById('m2b-journey-next').setAttribute('aria-disabled', String(flowStep === steps.length - 1));
+  }
+
+  /** @param {number} delta @returns {void} */
+  function moveJourney(delta) {
+    const next = flowStep + delta;
+    if (!activeFlow || next < 0 || next >= FLOWS[activeFlow].steps.length) return;
+    flowStep = next;
+    activeLayer = FLOWS[activeFlow].steps[flowStep].layer;
+    renderNodes();
+    renderLayerDetail();
+    renderJourney();
   }
 
   function renderQuiz() {
@@ -199,11 +342,13 @@ window.CardanoHub.Mod2B = (function () {
   function triggerFlow(flowKey) {
     activeFlow = flowKey;
     const flow = FLOWS[flowKey];
-    activeLayer = flow.focusLayer;
+    flowStep = 0;
+    activeLayer = flow.steps[0].layer;
     document.getElementById('m2b-flow-title').textContent = flow.title;
     document.getElementById('m2b-flow-desc').innerHTML = flow.desc;
     renderNodes();
     renderLayerDetail();
+    renderJourney();
   }
 
   function resetView() {
@@ -214,6 +359,7 @@ window.CardanoHub.Mod2B = (function () {
       'Hacé clic en cualquier capa del diagrama para ver su responsabilidad y su equivalencia en un backend tradicional (PHP/Symfony/SQL), o trazá un flujo real paso a paso.';
     renderNodes();
     renderLayerDetail();
+    renderJourney();
   }
 
   function init(savedAnswers, progressCallback) {
@@ -230,6 +376,9 @@ window.CardanoHub.Mod2B = (function () {
 
     document.getElementById('m2b-flow-lock').addEventListener('click', () => triggerFlow('lock'));
     document.getElementById('m2b-flow-unlock').addEventListener('click', () => triggerFlow('unlock'));
+    document.getElementById('m2b-flow-early').addEventListener('click', () => triggerFlow('early'));
+    document.getElementById('m2b-journey-prev').addEventListener('click', () => moveJourney(-1));
+    document.getElementById('m2b-journey-next').addEventListener('click', () => moveJourney(1));
     document.getElementById('m2b-reset').addEventListener('click', resetView);
 
     renderNodes();

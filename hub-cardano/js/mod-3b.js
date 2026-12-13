@@ -67,6 +67,72 @@ window.CardanoHub.Mod3B = (function () {
     }
   ];
 
+  /**
+   * Siete slots de ejemplo. En la red principal solo una parte de los slots tiene algún pool apto;
+   * acá están comprimidos para ver todos los casos juntos.
+   * @type {{ slot: number, eligible: string[], blocks: string[], result: string, tone: 'empty' | 'missed' | 'chain' | 'fork', detail: string }[]}
+   */
+  const SLOTS = [
+    {
+      slot: 201,
+      eligible: ['POOL-B'],
+      blocks: ['#501, de POOL-B'],
+      result: 'En la cadena',
+      tone: 'chain',
+      detail: 'Hubo un único pool apto, produjo su bloque y los nodos lo adoptaron.'
+    },
+    {
+      slot: 202,
+      eligible: [],
+      blocks: [],
+      result: 'Slot vacío',
+      tone: 'empty',
+      detail: 'Ningún pool resultó apto. Es normal: el tiempo avanza y la cadena espera al próximo bloque.'
+    },
+    {
+      slot: 203,
+      eligible: ['POOL-A'],
+      blocks: ['#502, de POOL-A'],
+      result: 'En la cadena',
+      tone: 'chain',
+      detail: 'POOL-A, donde delegó Alice, resultó apto. Más stake activo le da más probabilidad en cada slot, pero no le asegura un turno.'
+    },
+    {
+      slot: 204,
+      eligible: ['POOL-D'],
+      blocks: [],
+      result: 'Turno sin bloque',
+      tone: 'missed',
+      detail: 'POOL-D era apto, pero estaba desconectado. Tener el turno disponible no alcanza: hay que producir y difundir el bloque.'
+    },
+    {
+      slot: 205,
+      eligible: ['POOL-A', 'POOL-C'],
+      blocks: ['#503, de POOL-A', '#503, de POOL-C'],
+      result: 'Queda el de POOL-C',
+      tone: 'fork',
+      detail: 'Cada pool comprueba su turno por separado, así que puede haber más de uno. Los dos bloques #503 son válidos y continúan el #502, pero solo uno puede quedar. Se define cuando la cadena sigue creciendo, en el slot 207.'
+    },
+    {
+      slot: 206,
+      eligible: [],
+      blocks: [],
+      result: 'Slot vacío',
+      tone: 'empty',
+      detail: 'Todavía conviven dos ramas del mismo largo. Cada nodo sigue una de ellas.'
+    },
+    {
+      slot: 207,
+      eligible: ['POOL-B'],
+      blocks: ['#504, de POOL-B'],
+      result: 'En la cadena',
+      tone: 'chain',
+      detail: 'POOL-B seguía la rama de POOL-C y agregó el #504 encima. Esa rama es más larga y los nodos la adoptan: el #503 de POOL-A fue un bloque válido que quedó fuera de la cadena elegida.'
+    }
+  ];
+
+  let selectedSlot = SLOTS[0].slot;
+
   let state = {
     epochStep: 0,
     balance: 1000,
@@ -137,6 +203,50 @@ window.CardanoHub.Mod3B = (function () {
     document.getElementById('m3b-spend-btn').disabled = state.balance <= 200;
   }
 
+  /** @param {string[]} items @param {string} empty @returns {string} */
+  function listOr(items, empty) {
+    return items.length ? items.join(' y ') : empty;
+  }
+
+  /** @returns {void} */
+  function renderSlotDetail() {
+    document.querySelectorAll('#m3b-slots button').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.slot) === selectedSlot));
+    });
+    const s = SLOTS.find((item) => item.slot === selectedSlot);
+    document.getElementById('m3b-slot-detail').innerHTML = `
+      <h4>Slot ${s.slot}</h4>
+      <dl>
+        <div><dt>1. Turno: pools aptos</dt><dd>${listOr(s.eligible, 'Ninguno')}</dd></div>
+        <div><dt>2. Bloques producidos</dt><dd>${listOr(s.blocks, 'Ninguno')}</dd></div>
+        <div><dt>3. Cadena elegida</dt><dd>${s.result}</dd></div>
+      </dl>
+      <p>${s.detail}</p>`;
+  }
+
+  /** @returns {void} */
+  function initSlots() {
+    const list = document.getElementById('m3b-slots');
+    list.innerHTML = SLOTS.map(
+      (s) => `
+      <li>
+        <button type="button" class="slot-btn slot-${s.tone}" data-slot="${s.slot}">
+          <strong>Slot ${s.slot}</strong>
+          <span>${s.eligible.length === 0 ? 'Sin pool apto' : s.eligible.length === 1 ? '1 pool apto' : `${s.eligible.length} pools aptos`}</span>
+          <span>${s.blocks.length === 0 ? 'Sin bloque' : s.blocks.length === 1 ? `Bloque ${s.blocks[0].split(',')[0]}` : `${s.blocks.length} bloques ${s.blocks[0].split(',')[0]}`}</span>
+          <span class="slot-result">${s.result}</span>
+        </button>
+      </li>`
+    ).join('');
+    list.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedSlot = Number(btn.dataset.slot);
+        renderSlotDetail();
+      });
+    });
+    renderSlotDetail();
+  }
+
   function renderUseCases() {
     const grid = document.getElementById('m3b-usecase-grid');
     grid.innerHTML = USE_CASES.map((uc) => {
@@ -198,6 +308,8 @@ window.CardanoHub.Mod3B = (function () {
     state.balance = 1000;
     state.snapshot = null;
     state.rewards = 0;
+    selectedSlot = SLOTS[0].slot;
+    renderSlotDetail();
     render();
   }
 
@@ -216,6 +328,7 @@ window.CardanoHub.Mod3B = (function () {
     document.getElementById('m3b-spend-btn').addEventListener('click', spendLiquid);
     document.getElementById('m3b-reset').addEventListener('click', resetSimulation);
 
+    initSlots();
     render();
   }
 

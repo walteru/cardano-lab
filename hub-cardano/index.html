@@ -204,6 +204,51 @@
           <p>Si el #103 forma parte de la cadena que seguís, el #104 suma una confirmación al pago. Un bloque reciente todavía puede salir de la cadena si los nodos adoptan otra rama válida. Cuantos más bloques se agreguen encima, más confianza hay en que el pago permanezca registrado.</p>
         </section>
 
+        <section class="card intro-card" aria-labelledby="intro-ramas">
+          <h3 id="intro-ramas">Probá con dos ramas</h3>
+          <p>A veces dos bloques válidos continúan la misma cadena y aparecen dos ramas. Agregá bloques, cambiá la rama que sigue el nodo y mirá qué pasa con cada pago.</p>
+
+          <div class="chain-controls">
+            <fieldset>
+              <legend>El nodo sigue</legend>
+              <label class="chip-check"><input type="radio" name="chain-follow" id="chain-follow-A" checked> Rama A</label>
+              <label class="chip-check"><input type="radio" name="chain-follow" id="chain-follow-B"> Rama B</label>
+            </fieldset>
+            <div class="chain-buttons">
+              <button type="button" class="btn btn-primary" id="chain-add-A">+ Bloque en la rama A</button>
+              <button type="button" class="btn btn-primary" id="chain-add-B">+ Bloque en la rama B</button>
+              <button type="button" class="btn btn-secondary" id="chain-reset">Reiniciar</button>
+            </div>
+          </div>
+
+          <p class="alert-box" id="chain-status" role="status"></p>
+
+          <ul class="chain-payments" role="list" aria-label="Estado de los pagos en la cadena que sigue el nodo">
+            <li id="chain-pay-alice"></li>
+            <li id="chain-pay-eva"></li>
+          </ul>
+
+          <section class="chain-common" aria-labelledby="chain-title-common">
+            <h4 id="chain-title-common">Tramo común</h4>
+            <ol class="chain-blocks" id="chain-common" role="list" aria-label="Bloques que comparten las dos ramas"></ol>
+          </section>
+          <p class="chain-fork">Las ramas A y B continúan el #102.</p>
+          <div class="chain-lanes">
+            <section class="chain-lane" id="chain-lane-A" aria-labelledby="chain-title-A">
+              <h4 id="chain-title-A">Rama A</h4>
+              <p class="chain-state" id="chain-state-A"></p>
+              <ol class="chain-blocks" id="chain-blocks-A" role="list" aria-label="Bloques de la rama A, del más antiguo al más reciente"></ol>
+            </section>
+            <section class="chain-lane" id="chain-lane-B" aria-labelledby="chain-title-B">
+              <h4 id="chain-title-B">Rama B</h4>
+              <p class="chain-state" id="chain-state-B"></p>
+              <ol class="chain-blocks" id="chain-blocks-B" role="list" aria-label="Bloques de la rama B, del más antiguo al más reciente"></ol>
+            </section>
+          </div>
+
+          <p class="helper-text">Ejemplo con hashes ficticios. Acá contamos como confirmaciones los bloques agregados después del que contiene el pago; algunas aplicaciones también cuentan ese primer bloque.</p>
+        </section>
+
         <section class="card intro-card" aria-labelledby="intro-recorrido">
           <h3 id="intro-recorrido">Cómo seguir el recorrido</h3>
           <ol class="intro-route">
@@ -281,6 +326,18 @@
           <div class="scenario-controls" id="m1a-controls">
             <!-- Renderizado dinámico por mod-1a.js -->
           </div>
+        </div>
+
+        <!-- Diagrama de entradas y salidas (tx-flow.js) -->
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <span class="tag tag-cardano">Entradas y salidas</span>
+              <h3>Qué consume y qué crea cada transacción</h3>
+            </div>
+          </div>
+          <p class="alert-box" id="m1a-flow-status" role="status"></p>
+          <div class="txf-list" id="m1a-flow"></div>
         </div>
 
         <!-- Comparación lado a lado -->
@@ -482,6 +539,18 @@
           </div>
         </div>
 
+        <!-- Diagrama de entradas y salidas (tx-flow.js) -->
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <span class="tag tag-cardano">Entradas y salidas</span>
+              <h3>Cómo se reparte el valor</h3>
+            </div>
+          </div>
+          <p class="alert-box" id="m1b-flow-status" role="status"></p>
+          <div class="txf-list" id="m1b-flow"></div>
+        </div>
+
         <!-- Ecuación de conservación y desglose de bytes/fee -->
         <div class="card conservation-card">
           <div class="conservation-head">
@@ -660,6 +729,19 @@
           </div>
         </div>
 
+        <!-- Efecto del intento de gasto sobre el depósito (tx-flow.js) -->
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <span class="tag tag-cardano">Efecto en el registro</span>
+              <h3>Qué pasa con el depósito</h3>
+            </div>
+          </div>
+          <p class="alert-box" id="m2a-flow-status" role="status"></p>
+          <div class="txf-list" id="m2a-flow"></div>
+          <p class="helper-text">Quien envía agrega una entrada propia para pagar la comisión. ¿Cómo se creó <code>escrow#0</code>? <button type="button" class="intro-link" data-view="mod-2b">Seguí el depósito desde la wallet en 2B</button></p>
+        </div>
+
         <!-- Misiones de aprendizaje 2A -->
         <div class="card takeaway-card">
           <div class="takeaway-header">
@@ -709,6 +791,7 @@
           <div class="scenario-controls">
             <button id="m2b-flow-lock" class="btn btn-secondary" type="button">🔒 Trazar flujo: Lock (Depositar)</button>
             <button id="m2b-flow-unlock" class="btn btn-primary" type="button">🔓 Trazar flujo: Unlock (Reclamar)</button>
+            <button id="m2b-flow-early" class="btn btn-secondary" type="button">⏳ Trazar flujo: Unlock antes del plazo</button>
           </div>
         </div>
 
@@ -745,6 +828,19 @@
               <small>Aiken / Plutus V3</small>
             </button>
           </div>
+
+          <!-- Recorrido del depósito, visible al trazar un flujo -->
+          <section class="journey" id="m2b-journey" aria-labelledby="m2b-journey-title" hidden>
+            <div class="journey-head">
+              <h3 id="m2b-journey-title">Recorrido paso a paso</h3>
+              <div class="lifecycle-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="m2b-journey-prev">← Anterior</button>
+                <button type="button" class="btn btn-primary btn-sm" id="m2b-journey-next">Siguiente →</button>
+              </div>
+            </div>
+            <ol class="journey-steps" id="m2b-journey-steps" role="list"></ol>
+            <div class="detail-box" id="m2b-journey-detail" role="status"></div>
+          </section>
 
           <div class="layer-detail-grid" id="m2b-layer-detail">
             <!-- Renderizado por mod-2b.js -->
@@ -982,6 +1078,16 @@
           <div class="alert-box" id="m3b-epoch-msg" style="margin-top: 14px;"></div>
         </div>
 
+        <!-- Línea de tiempo de slots -->
+        <div class="card">
+          <span class="tag tag-cardano">Dentro de un epoch</span>
+          <h3 class="card-title">Del turno al bloque en la cadena</h3>
+          <p class="helper-text">En cada slot, cada pool comprueba por su cuenta si resultó apto. Elegí un slot y distinguí tres cosas: quién tenía el turno, qué bloque se produjo y cuál quedó en la cadena.</p>
+          <ol class="slot-line" id="m3b-slots" role="list"></ol>
+          <div class="detail-box slot-detail" id="m3b-slot-detail" role="status"></div>
+          <p class="helper-text">Ejemplo comprimido: en la red principal hay, en promedio, un bloque cada 20 segundos, así que la mayoría de los slots queda vacía.</p>
+        </div>
+
         <!-- Catálogo interactivo de Casos de Uso -->
         <div class="card">
           <div class="takeaway-header">
@@ -1062,6 +1168,29 @@
           </div>
         </div>
 
+        <!-- Bloques consecutivos (block-viewer.js) -->
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <span class="tag tag-cardano">Consulta REST · /blocks y /txs</span>
+              <h3>Bloques consecutivos</h3>
+            </div>
+          </div>
+          <p class="helper-text">Elegí un bloque para abrir su cabecera y su cuerpo. Compará su hash con el campo anterior del siguiente.</p>
+          <p class="alert-box" id="m4a-blocks-status" role="status"></p>
+          <div id="m4a-blocks-tools" hidden>
+            <form class="addr-search-row" id="m4a-blocks-search">
+              <input type="text" id="m4a-blocks-query" class="text-input" aria-label="Número de bloque o ID de transacción" placeholder="Número de bloque o ID de transacción" autocomplete="off" spellcheck="false">
+              <button class="btn btn-secondary" type="submit">Buscar</button>
+            </form>
+          </div>
+          <ol class="block-list" id="m4a-blocks-list" role="list" aria-label="Bloques, del más antiguo al más reciente"></ol>
+          <div class="block-detail" id="m4a-blocks-detail" hidden>
+            <section class="detail-box" id="m4a-blocks-header"></section>
+            <section class="detail-box" id="m4a-blocks-body"></section>
+          </div>
+        </div>
+
         <!-- Selector de dirección y tablero UTXO -->
         <div class="card">
           <div class="panel-head">
@@ -1099,6 +1228,10 @@
     </main>
   </div>
 
+  <script defer src="js/captura-devnet.js"></script>
+  <script defer src="js/tx-flow.js"></script>
+  <script defer src="js/chain-sim.js"></script>
+  <script defer src="js/block-viewer.js"></script>
   <script defer src="js/mod-1a.js"></script>
   <script defer src="js/mod-1b.js"></script>
   <script defer src="js/mod-2a.js"></script>

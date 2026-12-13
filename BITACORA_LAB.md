@@ -1,6 +1,6 @@
 # Bitácora del laboratorio: Cardano en una Devnet local
 
-Cuatro experimentos hechos a mano con `cardano-cli` sobre una blockchain Cardano local: levantar la red, explorar el ledger, transferir ADA e intentar un doble gasto. Los resultados son los observados en diciembre de 2026; si los repetís, tus identificadores de transacción serán distintos.
+Cinco experimentos hechos a mano con `cardano-cli` sobre una blockchain Cardano local: levantar la red, explorar el ledger, transferir ADA, intentar un doble gasto y ubicar el pago en un bloque. Los resultados son los observados en diciembre de 2026. Si los repetís, los números y hashes de los bloques serán distintos; el identificador de la transacción solo coincide si su cuerpo es idéntico.
 
 > Todo ocurre en una red privada de prueba. Las cuentas son las predeterminadas de Yaci DevKit y sus claves son de conocimiento público: nunca les envíes ADA real ni las uses en otra red.
 
@@ -201,6 +201,36 @@ ConwayApplyTxError (ConwayMempoolFailure
 ```
 
 **Una firma válida no alcanza si el input ya se gastó.** Esto también explica la concurrencia en Cardano: si dos transacciones compiten por el mismo UTXO, solo una puede confirmarse. Por eso conviene diseñar las dApps con UTXOs independientes por operación.
+
+## Experimento 5: encontrar el pago en un bloque
+
+El 13 de diciembre de 2026 repetimos el experimento 3 en una Devnet nueva, con la misma versión de Yaci DevKit. La transacción tuvo **el mismo identificador** (`d7c44c23…bf19`): usó el mismo UTXO del génesis, las mismas salidas y la misma comisión, así que el cuerpo era idéntico.
+
+```bash
+API="http://localhost:8080/api/v1"
+TX="d7c44c23a226cefd0d609e50e132c4aa63c895c53fda9d290f58bb77d136bf19"
+
+# ¿En qué bloque quedó el pago?
+N=$(curl -fsS "$API/txs/$TX" | jq .block_height)
+
+# Ese bloque, dos anteriores y dos posteriores (esperá unos segundos a que se produzcan)
+for i in $(seq $((N - 2)) $((N + 2))); do
+    curl -fsS "$API/blocks/$i" | jq -c '{number, slot, epoch, hash, previous_block, block_body_hash, tx_count, size}'
+done
+
+# Entradas, salidas y comisión del pago
+curl -fsS "$API/txs/$TX" | jq '{hash, block_height, fees, inputs, outputs}'
+```
+
+| Bloque | Slot | Transacciones | Hash | Anterior |
+|---|---|---:|---|---|
+| 94 | 1886 | 0 | `0d088edb6b06eb885d01738b9dd336c5ced723cf2c22a7126cf0ae13c8c44454` | `71efb044bc9a13a75074929c650b7fa6f643dde55b69af509e51f0a092ecc750` |
+| 95 | 1887 | 1 | `1831e11a9d7e4aa0f4045aa11c8857be1efab65aae74acf0ef76af29dc6d58fe` | `0d088edb6b06eb885d01738b9dd336c5ced723cf2c22a7126cf0ae13c8c44454` |
+| 96 | 1888 | 0 | `07836f7b834cd6fbd51de18db2584008a6f0bf89106afd3423b70d0522f74758` | `1831e11a9d7e4aa0f4045aa11c8857be1efab65aae74acf0ef76af29dc6d58fe` |
+
+**Cada bloque guarda el hash del anterior.** El pago está en el cuerpo del 95, y los bloques vacíos que siguen también le suman confirmaciones.
+
+Los bloques 93 a 97 son la captura que usa el visor 4A del hub, en [`hub-cardano/js/captura-devnet.js`](hub-cardano/js/captura-devnet.js).
 
 ## Problemas que encontramos
 
