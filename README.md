@@ -2,6 +2,11 @@
 
 Laboratorio práctico, en español, para **comprender cómo funciona Cardano** antes de meterse con DeFi, dApps y otras soluciones construidas sobre la red. La idea es aprender probando: simulaciones en el navegador, una blockchain local y un smart contract de ejemplo.
 
+**Probalo en línea, sin instalar nada:**
+
+- [Hub interactivo de 7 módulos](https://walteru.github.io/cardano-lab/hub-cardano/)
+- [Simulación de una transferencia de ADA](https://walteru.github.io/cardano-lab/transferencia-ada.html)
+
 ## Qué hay en este repo
 
 | Recurso | Qué es | Qué necesitás |
@@ -37,7 +42,7 @@ Conviene recorrerlos en orden: cada bloque usa conceptos del anterior.
 
 ### Módulo 4A con una Devnet real
 
-El módulo 4A puede leer una Devnet local de [Yaci DevKit](https://github.com/bloxbean/yaci-devkit), que expone su API en `http://localhost:8080/api/v1`. Con la Devnet encendida, serví el hub por HTTP como se indica arriba y presioná **Conectar / Actualizar**. Si no tenés una, **Cargar Snapshot Demo** alcanza para recorrer el módulo.
+El módulo 4A puede leer una Devnet local de [Yaci DevKit](https://github.com/bloxbean/yaci-devkit), que expone su API en `http://localhost:8080/api/v1`. Con la Devnet encendida, levantá el hub en tu máquina como se indica arriba (desde la versión en línea el navegador puede bloquear el acceso a `localhost`) y presioná **Conectar / Actualizar**. Si no tenés una, **Cargar Snapshot Demo** alcanza para recorrer el módulo.
 
 ## Alcance
 
