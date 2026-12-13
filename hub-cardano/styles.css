@@ -72,6 +72,18 @@ code, pre, .mono {
   overflow-y: auto;
 }
 
+.home-link {
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+}
+
 .brand {
   display: flex;
   align-items: center;
