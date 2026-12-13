@@ -9,7 +9,7 @@
 <body>
   <div class="app-shell">
     <!-- Barra lateral de navegación -->
-    <aside class="sidebar" aria-label="Navegación de módulos">
+    <aside class="sidebar" aria-label="Navegación del hub">
       <a class="home-link" href="https://walteru.github.io/cardano-lab/">← Inicio de Cardano Lab</a>
 
       <div class="brand">
@@ -20,114 +20,228 @@
         </div>
       </div>
 
-      <div class="progress-card">
-        <div class="progress-header">
-          <span>Progreso del Hub</span>
-          <strong id="progress-label">0 / 7</strong>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
-        </div>
-        <p class="progress-hint">Completá los experimentos para marcar cada módulo.</p>
-      </div>
+      <details class="module-menu" id="module-menu" open>
+        <summary>Menú del hub</summary>
 
-      <nav class="nav-groups">
-        <div class="nav-group">
-          <div class="nav-group-title">
-            <span>1. Bases del Ledger</span>
-            <span class="badge badge-active">Activo</span>
+        <div class="module-menu-content">
+          <div class="progress-card">
+            <div class="progress-header">
+              <span>Progreso del Hub</span>
+              <strong id="progress-label">0 / 7</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            <p class="progress-hint">Completá los experimentos para marcar cada módulo.</p>
           </div>
-          <button class="nav-item active" data-view="mod-1a" type="button" aria-current="page">
-            <span class="nav-icon">⇄</span>
-            <span class="nav-text">
-              <strong>Cuentas vs. eUTXO</strong>
-              <small>Doble gasto y concurrencia</small>
-            </span>
-            <span class="check-dot" id="check-mod-1a" title="Pendiente"></span>
-          </button>
-          <button class="nav-item" data-view="mod-1b" type="button">
-            <span class="nav-icon">◈</span>
-            <span class="nav-text">
-              <strong>Anatomía y Ciclo de Vida</strong>
-              <small>Inputs, min-ADA, fee y bloque</small>
-            </span>
-            <span class="check-dot" id="check-mod-1b" title="Pendiente"></span>
-          </button>
-        </div>
 
-        <div class="nav-group">
-          <div class="nav-group-title">
-            <span>2. Smart Contracts eUTXO</span>
-            <span class="badge badge-active">Activo</span>
+          <nav class="nav-groups" aria-label="Módulos">
+            <button class="nav-item active" data-view="intro" type="button" aria-current="page">
+              <span class="nav-icon" aria-hidden="true">◎</span>
+              <span class="nav-text">
+                <strong>Cardano de un vistazo</strong>
+                <small>Red, bloques y transacciones</small>
+              </span>
+            </button>
+
+            <div class="nav-group">
+              <div class="nav-group-title">
+                <span>1. Bases del Ledger</span>
+                <span class="badge badge-active">Activo</span>
+              </div>
+              <button class="nav-item" data-view="mod-1a" type="button">
+                <span class="nav-icon">⇄</span>
+                <span class="nav-text">
+                  <strong>Cuentas vs. eUTXO</strong>
+                  <small>Doble gasto y concurrencia</small>
+                </span>
+                <span class="check-dot" id="check-mod-1a" title="Pendiente"></span>
+              </button>
+              <button class="nav-item" data-view="mod-1b" type="button">
+                <span class="nav-icon">◈</span>
+                <span class="nav-text">
+                  <strong>Anatomía y Ciclo de Vida</strong>
+                  <small>Inputs, min-ADA, fee y bloque</small>
+                </span>
+                <span class="check-dot" id="check-mod-1b" title="Pendiente"></span>
+              </button>
+            </div>
+
+            <div class="nav-group">
+              <div class="nav-group-title">
+                <span>2. Smart Contracts eUTXO</span>
+                <span class="badge badge-active">Activo</span>
+              </div>
+              <button class="nav-item" data-view="mod-2a" type="button">
+                <span class="nav-icon">⚙</span>
+                <span class="nav-text">
+                  <strong>Validador: Datum y Redeemer</strong>
+                  <small>Escrow paso a paso (Aiken)</small>
+                </span>
+                <span class="check-dot" id="check-mod-2a" title="Pendiente"></span>
+              </button>
+              <button class="nav-item" data-view="mod-2b" type="button">
+                <span class="nav-icon">◫</span>
+                <span class="nav-text">
+                  <strong>On-Chain vs. Off-Chain</strong>
+                  <small>Mapa de arquitectura y quiz</small>
+                </span>
+                <span class="check-dot" id="check-mod-2b" title="Pendiente"></span>
+              </button>
+            </div>
+
+            <div class="nav-group">
+              <div class="nav-group-title">
+                <span>3. Ecosistema y Capacidades</span>
+                <span class="badge badge-active">Activo</span>
+              </div>
+              <button class="nav-item" data-view="mod-3a" type="button">
+                <span class="nav-icon">✦</span>
+                <span class="nav-text">
+                  <strong>Native Assets y NFTs</strong>
+                  <small>Minting policies, Transfer y Burn</small>
+                </span>
+                <span class="check-dot" id="check-mod-3a" title="Pendiente"></span>
+              </button>
+              <button class="nav-item" data-view="mod-3b" type="button">
+                <span class="nav-icon">◷</span>
+                <span class="nav-text">
+                  <strong>Epochs, Staking y Casos</strong>
+                  <small>Ouroboros y patrones reales</small>
+                </span>
+                <span class="check-dot" id="check-mod-3b" title="Pendiente"></span>
+              </button>
+            </div>
+
+            <div class="nav-group">
+              <div class="nav-group-title">
+                <span>4. Modo Vivo (Devnet)</span>
+                <span class="badge badge-active">Activo</span>
+              </div>
+              <button class="nav-item" data-view="mod-4a" type="button">
+                <span class="nav-icon">◉</span>
+                <span class="nav-text">
+                  <strong>Visor Yaci Store (:8080)</strong>
+                  <small>UTXOs y bloques reales</small>
+                </span>
+                <span class="check-dot" id="check-mod-4a" title="Pendiente"></span>
+              </button>
+            </div>
+          </nav>
+
+          <div class="sidebar-footer">
+            <button id="btn-reset-progress" class="btn btn-ghost btn-sm" type="button">
+              Reiniciar progreso
+            </button>
           </div>
-          <button class="nav-item" data-view="mod-2a" type="button">
-            <span class="nav-icon">⚙</span>
-            <span class="nav-text">
-              <strong>Validador: Datum y Redeemer</strong>
-              <small>Escrow paso a paso (Aiken)</small>
-            </span>
-            <span class="check-dot" id="check-mod-2a" title="Pendiente"></span>
-          </button>
-          <button class="nav-item" data-view="mod-2b" type="button">
-            <span class="nav-icon">◫</span>
-            <span class="nav-text">
-              <strong>On-Chain vs. Off-Chain</strong>
-              <small>Mapa de arquitectura y quiz</small>
-            </span>
-            <span class="check-dot" id="check-mod-2b" title="Pendiente"></span>
-          </button>
         </div>
-
-        <div class="nav-group">
-          <div class="nav-group-title">
-            <span>3. Ecosistema y Capacidades</span>
-            <span class="badge badge-active">Activo</span>
-          </div>
-          <button class="nav-item" data-view="mod-3a" type="button">
-            <span class="nav-icon">✦</span>
-            <span class="nav-text">
-              <strong>Native Assets y NFTs</strong>
-              <small>Minting policies, Transfer y Burn</small>
-            </span>
-            <span class="check-dot" id="check-mod-3a" title="Pendiente"></span>
-          </button>
-          <button class="nav-item" data-view="mod-3b" type="button">
-            <span class="nav-icon">◷</span>
-            <span class="nav-text">
-              <strong>Epochs, Staking y Casos</strong>
-              <small>Ouroboros y patrones reales</small>
-            </span>
-            <span class="check-dot" id="check-mod-3b" title="Pendiente"></span>
-          </button>
-        </div>
-
-        <div class="nav-group">
-          <div class="nav-group-title">
-            <span>4. Modo Vivo (Devnet)</span>
-            <span class="badge badge-active">Activo</span>
-          </div>
-          <button class="nav-item" data-view="mod-4a" type="button">
-            <span class="nav-icon">◉</span>
-            <span class="nav-text">
-              <strong>Visor Yaci Store (:8080)</strong>
-              <small>UTXOs y bloques reales</small>
-            </span>
-            <span class="check-dot" id="check-mod-4a" title="Pendiente"></span>
-          </button>
-        </div>
-      </nav>
-
-      <div class="sidebar-footer">
-        <button id="btn-reset-progress" class="btn btn-ghost btn-sm" type="button">
-          Reiniciar progreso
-        </button>
-      </div>
+      </details>
     </aside>
 
     <!-- Contenido principal -->
     <main class="main-content">
+      <section id="view-intro" class="module-view active" aria-labelledby="title-intro">
+        <header class="intro-hero">
+          <h2 id="title-intro">Cardano de un vistazo</h2>
+          <p>Cardano es una red pública de computadoras que mantienen un registro compartido, el <strong>ledger</strong>. La red permite enviar y recibir <strong>ADA</strong>, su moneda nativa, emitir otros activos y ejecutar las reglas de contratos inteligentes.</p>
+          <p>Seguí un pago de 25 ADA de Alice a Bob para ver cómo la red registra una operación y qué podés encontrar al abrir un bloque.</p>
+          <a class="btn btn-primary" href="#intro-bloque">Explorar un bloque</a>
+        </header>
+
+        <section class="card intro-card" aria-labelledby="intro-red">
+          <h3 id="intro-red">Cómo llega un pago a la cadena</h3>
+          <ol class="intro-flow" role="list">
+            <li><strong>Wallet</strong><span>Alice firma el pago y su wallet lo envía a la red.</span></li>
+            <li><strong>Nodos</strong><span>Son programas que se comunican entre sí, verifican la transacción y la difunden.</span></li>
+            <li><strong>Stake pool productor</strong><span>Si le toca producir, puede incluir el pago en un bloque y difundirlo.</span></li>
+            <li><strong>Nodos</strong><span>Verifican el bloque y, si lo adoptan, actualizan su copia del registro.</span></li>
+          </ol>
+          <p><strong>Ouroboros</strong> es el protocolo de consenso de Cardano. Con la prueba de participación (<em>proof of stake</em>), la cantidad de ADA que tiene asignada cada pool influye en su probabilidad de producir un bloque. El protocolo también da a los nodos reglas para elegir qué cadena seguir.</p>
+        </section>
+
+        <section class="card intro-card" aria-labelledby="intro-bloque">
+          <h3 id="intro-bloque" tabindex="-1">Qué es un bloque</h3>
+          <p>Un <strong>bloque</strong> es una unidad del registro. Su <strong>cuerpo</strong> puede contener varias transacciones o estar vacío. Su <strong>cabecera</strong> aporta los datos para verificar el bloque y vincularlo a la cadena.</p>
+          <figure class="intro-figure">
+            <ol class="intro-chain" role="list" aria-label="Tres bloques de ejemplo, del más antiguo al más reciente">
+              <li>
+                <strong>Bloque #102</strong>
+                <span>Hash <code>7ac…19</code></span>
+              </li>
+              <li class="intro-chain-focus">
+                <strong>Bloque #103</strong>
+                <span>Hash <code>c30…ef</code></span>
+                <span>Anterior <code>7ac…19</code></span>
+              </li>
+              <li>
+                <strong>Bloque #104</strong>
+                <span>Hash <code>4b8…71</code></span>
+                <span>Anterior <code>c30…ef</code></span>
+              </li>
+            </ol>
+            <figcaption>Ejemplo con hashes ficticios y abreviados. El hash es una huella digital calculada a partir de los datos. Fijate cómo el #104 guarda la huella del #103, y el #103 la del #102.</figcaption>
+          </figure>
+
+          <div class="intro-block">
+            <h4>Dentro del bloque #103</h4>
+            <div class="intro-anatomy">
+              <details>
+                <summary><strong>Cabecera</strong><span>Identificación y enlace</span></summary>
+                <p>Guarda <code>7ac…19</code>, el hash de la cabecera anterior, y el <em>slot</em>, el turno en el que se produjo el bloque. También incluye un hash del cuerpo para verificar su contenido.</p>
+                <p>Si cambiara la cabecera del #102, cambiaría su hash y el enlace del #103 dejaría de coincidir.</p>
+              </details>
+              <details>
+                <summary><strong>Cuerpo</strong><span>Transacciones del bloque</span></summary>
+                <ul class="intro-payments" role="list">
+                  <li><strong>Alice</strong><span>envía <strong>25 ADA</strong> a</span><strong>Bob</strong></li>
+                  <li><strong>Carol</strong><span>envía <strong>8 ADA</strong> a</span><strong>Dana</strong></li>
+                </ul>
+                <p>Cada fila representa una operación distinta. Los nodos aplican las transacciones del bloque para calcular el nuevo estado del registro.</p>
+              </details>
+            </div>
+          </div>
+
+          <p>Si el #103 forma parte de la cadena que seguís, el #104 suma una confirmación al pago. Un bloque reciente todavía puede salir de la cadena si los nodos adoptan otra rama válida. Cuantos más bloques se agreguen encima, más confianza hay en que el pago permanezca registrado.</p>
+        </section>
+
+        <section class="card intro-card" aria-labelledby="intro-recorrido">
+          <h3 id="intro-recorrido">Cómo seguir el recorrido</h3>
+          <ol class="intro-route">
+            <li>
+              <button type="button" class="intro-link" data-view="mod-1a">Entender de dónde sale el pago</button>
+              <span>Compará saldos y salidas sin gastar (UTXOs) con la transferencia de Alice a Bob.</span>
+            </li>
+            <li>
+              <button type="button" class="intro-link" data-view="mod-1b">Armar y enviar la transacción</button>
+              <span>Elegí entradas y salidas, calculá la comisión y seguí el envío hasta su inclusión.</span>
+            </li>
+            <li>
+              <button type="button" class="intro-link" data-view="mod-2a">Probar un contrato inteligente</button>
+              <span>Usá lo aprendido para liberar un depósito sujeto a reglas.</span>
+            </li>
+            <li>
+              <button type="button" class="intro-link" data-view="mod-2b">Seguir el flujo de una dApp</button>
+              <span>Ubicá qué prepara la aplicación y qué comprueba la red.</span>
+            </li>
+            <li>
+              <button type="button" class="intro-link" data-view="mod-3a">Crear un activo nativo</button>
+              <span>Emití, transferí y quemá tokens según las reglas de una política de emisión.</span>
+            </li>
+            <li>
+              <button type="button" class="intro-link" data-view="mod-3b">Entender el staking</button>
+              <span>Recorré un ciclo de delegación y conectalo con el rol de los stake pools.</span>
+            </li>
+            <li>
+              <button type="button" class="intro-link" data-view="mod-4a">Inspeccionar un bloque en el visor</button>
+              <span>Cargá los datos de demostración o consultá tu red local de pruebas.</span>
+            </li>
+          </ol>
+          <p class="intro-sources">Documentación oficial sobre <a href="https://docs.cardano.org/about-cardano/learn/cardano-node">nodos y bloques</a> y <a href="https://docs.cardano.org/about-cardano/learn/consensus-explained">consenso</a>.</p>
+        </section>
+      </section>
+
       <!-- ==================== MÓDULO 1A ==================== -->
-      <section id="view-mod-1a" class="module-view active" aria-labelledby="title-1a">
+      <section id="view-mod-1a" class="module-view" aria-labelledby="title-1a">
         <header class="module-header">
           <div>
             <span class="eyebrow">Bloque 1 · Fundamentos del Ledger</span>
@@ -253,8 +367,8 @@
             <span class="eyebrow">Bloque 1 · Fundamentos del Ledger</span>
             <h2 id="title-1b">Anatomía de una Transacción y Ciclo de Vida</h2>
             <p class="subtitle">
-              Armá una transacción real de Cardano seleccionando UTXOs de entrada, configurando destinatarios y tokens nativos,
-              y recorré paso a paso su viaje desde tu wallet hasta quedar inmutable en un bloque.
+              Armá una transacción simulada de Cardano seleccionando UTXOs de entrada, configurando destinatarios y tokens nativos,
+              y recorré paso a paso su viaje desde tu wallet hasta su inclusión en un bloque.
             </p>
           </div>
           <div class="header-actions">

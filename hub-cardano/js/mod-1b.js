@@ -36,12 +36,12 @@ window.CardanoHub.Mod1B = (function () {
     {
       name: 'Mempool',
       title: '5. Mempool (Cola local verificada)',
-      body: 'La transacción ya pasó las validaciones del ledger y espera en la mempool del nodo a que un <strong>Stake Pool (SPO)</strong> sea elegido líder de slot para empaquetarla en el próximo bloque.'
+      body: 'El nodo validó la transacción y la mantiene en su <strong>mempool</strong>, una cola local de transacciones pendientes. Si llega a un productor habilitado para un slot y sigue siendo válida, puede entrar en un bloque.'
     },
     {
       name: 'Bloque',
-      title: '6. Bloque Confirmado (Nuevo estado del Ledger)',
-      body: '¡Confirmada! Los inputs elegidos quedan <strong>destruidos permanentemente</strong> del UTXO set y los outputs (Bob, Carol si aplica, y el cambio de Alice) pasan a ser nuevos UTXOs gastables.'
+      title: '6. Inclusión en un bloque (Nuevo estado del Ledger)',
+      body: 'El bloque incluye tu transacción. Al aplicar el bloque, el nodo <strong>consume los inputs</strong> del conjunto UTXO y agrega los nuevos outputs (Bob, Carol si aplica, y el cambio de Alice). Cada bloque posterior en la misma cadena da más confianza en la confirmación.'
     }
   ];
 

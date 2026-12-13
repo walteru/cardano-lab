@@ -1,5 +1,6 @@
 (function () {
   const STORAGE_KEY = 'cardano_hub_progress_v1';
+  const compactLayout = window.matchMedia('(max-width: 980px)');
 
   function defaultProgress() {
     return {
@@ -80,7 +81,10 @@
     });
   }
 
+  /** @param {string} viewId @returns {void} */
   function switchView(viewId) {
+    const view = document.getElementById(`view-${viewId}`);
+
     document.querySelectorAll('.nav-item[data-view]').forEach((btn) => {
       const active = btn.dataset.view === viewId;
       btn.classList.toggle('active', active);
@@ -88,19 +92,33 @@
       else btn.removeAttribute('aria-current');
     });
     document.querySelectorAll('.module-view').forEach((sec) => {
-      sec.classList.toggle('active', sec.id === `view-${viewId}`);
+      sec.classList.toggle('active', sec === view);
     });
-    // En una columna el menú queda arriba del contenido: llevar al módulo elegido
-    if (window.matchMedia('(max-width: 980px)').matches) {
-      document.getElementById(`view-${viewId}`).scrollIntoView();
+
+    const heading = document.getElementById(view.getAttribute('aria-labelledby'));
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+
+    if (compactLayout.matches) {
+      view.scrollIntoView();
     } else {
       window.scrollTo(0, 0);
     }
   }
 
   function init() {
-    document.querySelectorAll('.nav-item[data-view]').forEach((btn) => {
-      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    const menu = document.getElementById('module-menu');
+    menu.open = !compactLayout.matches;
+    compactLayout.addEventListener('change', (event) => {
+      // Al pasar a escritorio, el menú queda disponible como barra lateral.
+      if (!event.matches) menu.open = true;
+    });
+
+    document.querySelectorAll('button[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (compactLayout.matches) menu.open = false;
+        switchView(btn.dataset.view);
+      });
     });
 
     window.CardanoHub.Mod1A.init(progress.mod1aExps, (isDone, exps) => {

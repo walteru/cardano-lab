@@ -2,16 +2,22 @@
 
 Laboratorio práctico, en español, para **comprender cómo funciona Cardano** antes de meterse con DeFi, dApps y otras soluciones construidas sobre la red. La idea es aprender probando: simulaciones en el navegador, una blockchain local y un smart contract de ejemplo.
 
-**Probalo en línea, sin instalar nada:**
+## Cardano de un vistazo
 
-- [Hub interactivo de 7 módulos](https://walteru.github.io/cardano-lab/hub-cardano/)
+**Cardano** es una red pública cuyos nodos mantienen un registro compartido, el *ledger*. En ese registro se pueden seguir pagos en **ADA**, la moneda nativa, y operaciones con activos y contratos inteligentes.
+
+Un **bloque** es una unidad del registro. Tiene un cuerpo que puede contener transacciones y una cabecera que incluye el hash del bloque anterior, su huella digital. Ese enlace permite verificar cómo se encadenan los bloques. Los nodos verifican los bloques y aplican las reglas de Ouroboros para decidir qué cadena seguir. [Nodos y producción de bloques en Cardano Docs](https://docs.cardano.org/about-cardano/learn/cardano-node).
+
+Empezá por la red, abrí un bloque de ejemplo y seguí la transferencia de Alice a Bob. Después podés armar la transacción en el laboratorio y contrastar el ejemplo con el visor de una red local.
+
+- [Hub interactivo con introducción visual y 7 módulos](https://walteru.github.io/cardano-lab/hub-cardano/)
 - [Simulación de una transferencia de ADA](https://walteru.github.io/cardano-lab/transferencia-ada.html)
 
 ## Qué hay en este repo
 
 | Recurso | Qué es | Qué necesitás |
 |---|---|---|
-| [`hub-cardano/`](hub-cardano/) | Hub interactivo de 7 módulos, desde eUTXO hasta staking | Un navegador |
+| [`hub-cardano/`](hub-cardano/) | Introducción visual, experimentos de eUTXO, contratos y staking, y visor de bloques | Un navegador |
 | [`transferencia-ada.html`](transferencia-ada.html) | Simulación paso a paso de una transferencia de ADA entre Alice y Bob | Un navegador |
 | [`my-protocol/`](my-protocol/) | Proyecto de ejemplo (gift card) con validadores en Aiken y código off-chain con MeshJS | Ver su [README](my-protocol/README.md) |
 | [`BITACORA_LAB.md`](BITACORA_LAB.md) | Bitácora: cuatro experimentos con `cardano-cli` sobre una Devnet local | Docker, si querés repetirlos |
@@ -38,7 +44,7 @@ Abrí <http://localhost:8000>. El hub es HTML, CSS y JavaScript sin dependencias
 | **3B · Epochs, staking y casos de uso** | El ciclo de delegación y seis patrones reales del ecosistema |
 | **4A · Visor de Devnet** | Bloques y UTXOs de una Devnet local, o un snapshot de demostración |
 
-Conviene recorrerlos en orden: cada bloque usa conceptos del anterior.
+Leé primero la introducción del hub y después recorré los módulos en orden. El visor 4A también sirve para volver al concepto de bloque con datos de una red local o de una captura de ejemplo.
 
 ### Módulo 4A con una Devnet real
 
