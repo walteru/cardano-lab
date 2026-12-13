@@ -14,7 +14,7 @@ Laboratorio práctico, en español, para **comprender cómo funciona Cardano** a
 | [`hub-cardano/`](hub-cardano/) | Hub interactivo de 7 módulos, desde eUTXO hasta staking | Un navegador |
 | [`transferencia-ada.html`](transferencia-ada.html) | Simulación paso a paso de una transferencia de ADA entre Alice y Bob | Un navegador |
 | [`my-protocol/`](my-protocol/) | Proyecto de ejemplo (gift card) con validadores en Aiken y código off-chain con MeshJS | Ver su [README](my-protocol/README.md) |
-| [`CONTEXTO_LAB_CARDANO.md`](CONTEXTO_LAB_CARDANO.md) | Bitácora del laboratorio: entorno, comandos y experimentos sobre una Devnet local | — |
+| [`BITACORA_LAB.md`](BITACORA_LAB.md) | Bitácora: cuatro experimentos con `cardano-cli` sobre una Devnet local | Docker, si querés repetirlos |
 
 ## Empezar
 

@@ -9,7 +9,7 @@ window.CardanoHub.Mod4A = (function () {
   };
 
   // Snapshot para usar con Docker apagado. Los UTXOs de Alice y Bob y los parámetros de fee salen de
-  // CONTEXTO_LAB_CARDANO.md; el bloque y el UTXO de Charlie (con token y datum) son ilustrativos.
+  // BITACORA_LAB.md; el bloque y el UTXO de Charlie (con token y datum) son ilustrativos.
   const DEMO_DATA = {
     latestBlock: {
       height: 1043,
@@ -289,7 +289,7 @@ window.CardanoHub.Mod4A = (function () {
     setConnectionUI(
       'demo',
       'Modo Snapshot Demo',
-      '<strong>Modo Snapshot Demo activo:</strong> los UTXOs de Alice y Bob y los parámetros de fee son los registrados en tu laboratorio (<code>CONTEXTO_LAB_CARDANO.md</code>); el bloque y el UTXO de Charlie son ilustrativos. Probá cambiar entre Alice, Bob y Charlie.',
+      '<strong>Modo Snapshot Demo activo:</strong> los UTXOs de Alice y Bob y los parámetros de fee son los registrados en la bitácora del laboratorio (<code>BITACORA_LAB.md</code>); el bloque y el UTXO de Charlie son ilustrativos. Probá cambiar entre Alice, Bob y Charlie.',
       'warn'
     );
     renderLedgerHeader(DEMO_DATA.latestBlock, DEMO_DATA.protocolParams);
